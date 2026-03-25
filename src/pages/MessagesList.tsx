@@ -89,16 +89,16 @@ export default function MessagesListPage() {
     c.otherUser.display_name.toLowerCase().includes(search.toLowerCase())
   );
 
-  if (loading) return <AppShell><div className="p-8 text-foreground">Loading...</div></AppShell>;
+  if (loading) return <AppShell><div className="main-content text-foreground">Loading...</div></AppShell>;
 
   return (
     <AppShell>
-      <div className="p-6 max-w-2xl">
-        <h1 className="text-xl font-bold text-foreground mb-4">Messages</h1>
+      <div className="section">
+        <h1 className="text-xl font-bold text-foreground mb-6">Messages</h1>
 
         {/* Search for new user to message */}
-        <div className="mb-4">
-          <label className="block text-sm font-medium text-foreground mb-1">Start a new conversation</label>
+        <div className="card mb-6">
+          <label className="block text-sm font-medium text-foreground mb-2">Start a new conversation</label>
           <input
             type="text"
             placeholder="Search users by username..."
@@ -107,17 +107,19 @@ export default function MessagesListPage() {
             className="w-full border border-input px-3 py-2 text-sm focus:outline-none focus:border-primary bg-background text-foreground"
           />
           {userResults.length > 0 && (
-            <div className="border border-border mt-1 bg-background max-h-48 overflow-y-auto">
+            <div className="border border-border mt-2 bg-background max-h-48 overflow-y-auto rounded">
               {userResults.map(u => (
                 <Link
                   key={u.id}
                   to={`/messages/${u.username}`}
-                  className="flex items-center gap-2 px-3 py-2 hover:bg-secondary text-sm"
                   onClick={() => { setUserSearch(''); setUserResults([]); }}
+                  className="flex items-center gap-3 px-4 py-3 hover:bg-secondary text-sm border-b border-border last:border-b-0"
                 >
                   <Avatar url={u.avatar_url} name={u.display_name} size="sm" />
-                  <span className="text-foreground">{u.display_name}</span>
-                  <span className="text-muted-foreground">@{u.username}</span>
+                  <div className="flex-1 min-w-0">
+                    <span className="text-foreground font-medium">{u.display_name}</span>
+                    <span className="text-muted-foreground ml-2">@{u.username}</span>
+                  </div>
                 </Link>
               ))}
             </div>
@@ -125,31 +127,35 @@ export default function MessagesListPage() {
         </div>
 
         {/* Filter existing conversations */}
-        <input
-          type="text"
-          placeholder="Filter conversations..."
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-          className="w-full border border-input px-3 py-2 text-sm mb-4 focus:outline-none focus:border-primary bg-background text-foreground"
-        />
+        <div className="card mb-6">
+          <input
+            type="text"
+            placeholder="Filter conversations..."
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            className="w-full border border-input px-3 py-2 text-sm focus:outline-none focus:border-primary bg-background text-foreground"
+          />
+        </div>
 
         {filtered.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No conversations yet. Search for a user to start chatting.</p>
+          <div className="text-center py-8">
+            <p className="text-sm text-muted-foreground">No conversations yet. Search for a user to start chatting.</p>
+          </div>
         ) : (
-          <div className="border border-border divide-y divide-border">
+          <div className="grid-layout">
             {filtered.map(c => (
-              <Link key={c.otherUser.id} to={`/messages/${c.otherUser.username}`} className="block px-4 py-3 hover:bg-secondary/50">
+              <Link key={c.otherUser.id} to={`/messages/${c.otherUser.username}`} className="card block border border-border hover:bg-secondary/50 rounded p-4">
                 <div className="flex items-center gap-3">
-                  <Avatar url={c.otherUser.avatar_url} name={c.otherUser.display_name} size="sm" />
+                  <Avatar url={c.otherUser.avatar_url} name={c.otherUser.display_name} size="md" />
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm font-medium text-foreground">{c.otherUser.display_name}</span>
-                      <span className="text-xs text-muted-foreground" style={{ fontVariantNumeric: 'tabular-nums' }}>{formatDate(c.lastAt)}</span>
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-sm font-medium text-foreground truncate">{c.otherUser.display_name}</span>
+                      <span className="text-xs text-muted-foreground flex-shrink-0" style={{ fontVariantNumeric: 'tabular-nums' }}>{formatDate(c.lastAt)}</span>
                     </div>
                     <p className="text-xs text-muted-foreground truncate">{c.lastMessage}</p>
                   </div>
                   {c.unreadCount > 0 && (
-                    <span className="bg-primary text-primary-foreground text-xs px-2 py-0.5 font-medium">{c.unreadCount}</span>
+                    <span className="bg-primary text-primary-foreground text-xs px-2 py-1 font-medium rounded-full flex-shrink-0">{c.unreadCount}</span>
                   )}
                 </div>
               </Link>

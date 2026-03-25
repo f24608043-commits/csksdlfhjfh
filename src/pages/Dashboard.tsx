@@ -34,42 +34,45 @@ export default function DashboardPage() {
     load();
   }, [profile]);
 
-  if (loading) return <AppShell><div className="p-8 text-foreground">Loading...</div></AppShell>;
+  if (loading) return <AppShell><div className="main-content text-foreground">Loading...</div></AppShell>;
 
   const now = new Date();
   const priorityDot: Record<string, string> = { low: 'bg-muted-foreground', medium: 'bg-primary', high: 'bg-orange-500' };
 
   return (
     <AppShell>
-      <div className="p-6 max-w-4xl">
+      <div className="section">
         <h1 className="text-xl font-bold text-foreground mb-6">Dashboard</h1>
 
         {unreadDMs > 0 && (
-          <div className="border border-border p-4 mb-6">
+          <div className="card mb-6">
             <Link to="/messages" className="text-primary hover:underline text-sm">
               You have {unreadDMs} unread message{unreadDMs !== 1 ? 's' : ''}
             </Link>
           </div>
         )}
 
-        <div className="mb-8">
-          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">Your Communities</h2>
+        <div className="section">
+          <h2 className="section-title text-sm font-semibold text-muted-foreground uppercase tracking-wide">Your Communities</h2>
           {communities.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              You haven't joined any communities yet. <Link to="/explore" className="text-primary hover:underline">Browse communities in Explore.</Link>
-            </p>
+            <div className="text-center py-8">
+              <p className="text-sm text-muted-foreground mb-2">
+                You haven't joined any communities yet.
+              </p>
+              <Link to="/explore" className="text-primary hover:underline text-sm">Browse communities in Explore.</Link>
+            </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-4">
               {communities.map(c => (
-                <div key={c.id} className="border border-border p-4">
-                  <div className="flex items-center gap-3 mb-2">
+                <div key={c.id} className="card">
+                  <div className="flex items-center gap-3 mb-3">
                     <Avatar url={c.avatar_url} name={c.name} size="sm" />
                     <div className="flex-1 min-w-0">
                       <Link to={`/c/${c.slug}`} className="text-sm font-medium text-foreground hover:underline block truncate">{c.name}</Link>
                       <span className="text-xs text-muted-foreground">{c.role}</span>
                     </div>
                   </div>
-                  <p className="text-xs text-muted-foreground mb-3 line-clamp-2">{c.description}</p>
+                  <p className="text-xs text-muted-foreground mb-3 line-clamp-2 text-container">{c.description}</p>
                   <Link to={`/c/${c.slug}`} className="text-xs text-primary hover:underline">Go to community</Link>
                 </div>
               ))}
@@ -77,58 +80,108 @@ export default function DashboardPage() {
           )}
         </div>
 
-        {/* My Notes widget */}
-        <div className="mb-8">
+        {/* My Notes widget - Lazy loaded */}
+        <div className="section">
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">My Notes</h2>
+            <h2 className="section-title text-sm font-semibold text-muted-foreground uppercase tracking-wide">My Notes</h2>
             <Link to="/profile" className="text-xs text-primary hover:underline">View all →</Link>
           </div>
           {recentNotes.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No active notes.</p>
+            <div className="text-center py-4">
+              <p className="text-sm text-muted-foreground">No active notes.</p>
+            </div>
           ) : (
-            <div className="space-y-2">
-              {recentNotes.map(note => (
-                <div key={note.id} className="border border-border p-3 flex items-center gap-3">
+            <div className="notes-panel space-y-3">
+              {recentNotes.slice(0, 3).map(note => (
+                <div key={note.id} className="card flex items-center gap-3">
                   <div className={`w-2 h-2 shrink-0 rounded-full ${priorityDot[note.priority]}`} />
-                  <span className="text-sm font-medium text-foreground flex-1 truncate">{note.title}</span>
-                  {note.progress > 0 && (
-                    <div className="w-20 bg-secondary h-1.5">
-                      <div className="h-full bg-primary" style={{ width: `${note.progress}%` }} />
-                    </div>
-                  )}
+                  <div className="flex-1 min-w-0">
+                    <span className="text-sm font-medium text-foreground block truncate">{note.title}</span>
+                    {note.progress > 0 && (
+                      <div className="w-full bg-secondary h-1.5 mt-2">
+                        <div className="h-full bg-primary" style={{ width: `${note.progress}%` }} />
+                      </div>
+                    )}
+                  </div>
                 </div>
               ))}
+              {recentNotes.length > 3 && (
+                <Link to="/profile" className="text-xs text-primary hover:underline text-center block">
+                  View {recentNotes.length - 3} more notes →
+                </Link>
+              )}
             </div>
           )}
         </div>
 
-        <div>
-          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">My Tasks</h2>
+        <div className="section">
+          <h2 className="section-title text-sm font-semibold text-muted-foreground uppercase tracking-wide">My Tasks</h2>
           {tasks.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No tasks assigned to you yet.</p>
+            <div className="text-center py-4">
+              <p className="text-sm text-muted-foreground">No tasks assigned to you yet.</p>
+            </div>
           ) : (
-            <div className="border border-border">
-              <div className="grid grid-cols-5 gap-2 px-4 py-2 text-xs font-semibold text-muted-foreground uppercase border-b border-border bg-secondary">
-                <span>Task</span>
-                <span>Community</span>
-                <span>Priority</span>
-                <span>Status</span>
-                <span>Deadline</span>
-              </div>
-              {tasks.map(t => {
-                const isOverdue = t.deadline && new Date(t.deadline) < now && t.status !== 'done';
-                return (
-                  <div key={t.id} className={`grid grid-cols-5 gap-2 px-4 py-2 text-sm border-b border-border last:border-b-0 ${isOverdue ? 'border-l-2 border-l-destructive' : ''}`}>
-                    <span className="text-foreground font-medium truncate">{t.title}</span>
-                    <span className="text-muted-foreground truncate">{t.community_name}</span>
-                    <span className={`text-xs ${t.priority === 'urgent' ? 'text-destructive' : t.priority === 'high' ? 'text-orange-600' : t.priority === 'medium' ? 'text-primary' : 'text-muted-foreground'}`}>{t.priority}</span>
-                    <span className="text-xs text-muted-foreground">{t.status.replace('_', ' ')}</span>
-                    <span className={`text-xs ${isOverdue ? 'text-destructive font-medium' : 'text-muted-foreground'}`} style={{ fontVariantNumeric: 'tabular-nums' }}>
-                      {t.deadline ? formatDate(t.deadline) : '—'}
-                    </span>
+            <div className="card overflow-hidden">
+              {/* Desktop table view */}
+              <div className="hidden lg:block">
+                <div className="grid grid-cols-5 gap-2 px-4 py-2 text-xs font-semibold text-muted-foreground uppercase border-b border-border bg-secondary">
+                  <span>Task</span>
+                  <span>Community</span>
+                  <span>Priority</span>
+                  <span>Status</span>
+                  <span>Deadline</span>
+                </div>
+                {tasks.slice(0, 5).map(t => {
+                  const isOverdue = t.deadline && new Date(t.deadline) < now && t.status !== 'done';
+                  return (
+                    <div key={t.id} className={`grid grid-cols-5 gap-2 px-4 py-2 text-sm border-b border-border last:border-b-0 ${isOverdue ? 'border-l-2 border-l-destructive' : ''}`}>
+                      <span className="text-foreground font-medium truncate">{t.title}</span>
+                      <span className="text-muted-foreground truncate">{t.community_name}</span>
+                      <span className={`text-xs ${t.priority === 'urgent' ? 'text-destructive' : t.priority === 'high' ? 'text-orange-600' : t.priority === 'medium' ? 'text-primary' : 'text-muted-foreground'}`}>{t.priority}</span>
+                      <span className="text-xs text-muted-foreground">{t.status.replace('_', ' ')}</span>
+                      <span className={`text-xs ${isOverdue ? 'text-destructive font-medium' : 'text-muted-foreground'}`} style={{ fontVariantNumeric: 'tabular-nums' }}>
+                        {t.deadline ? formatDate(t.deadline) : '—'}
+                      </span>
+                    </div>
+                  );
+                })}
+                {tasks.length > 5 && (
+                  <div className="px-4 py-2 text-xs text-muted-foreground text-center">
+                    {tasks.length - 5} more tasks...
                   </div>
-                );
-              })}
+                )}
+              </div>
+
+              {/* Mobile card view */}
+              <div className="lg:hidden space-y-2 p-4">
+                {tasks.slice(0, 3).map(t => {
+                  const isOverdue = t.deadline && new Date(t.deadline) < now && t.status !== 'done';
+                  return (
+                    <div key={t.id} className={`card ${isOverdue ? 'border-l-2 border-l-destructive' : ''}`}>
+                      <div className="flex items-start justify-between mb-2">
+                        <span className="text-foreground font-medium text-sm flex-1 mr-2">{t.title}</span>
+                        <span className={`text-xs px-2 py-1 rounded ${t.priority === 'urgent' ? 'bg-destructive text-white' : t.priority === 'high' ? 'bg-orange-100 text-orange-800' : t.priority === 'medium' ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'}`}>
+                          {t.priority}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
+                        <span>{t.community_name}</span>
+                        <span>{t.status.replace('_', ' ')}</span>
+                      </div>
+                      {t.deadline && (
+                        <div className={`text-xs ${isOverdue ? 'text-destructive font-medium' : 'text-muted-foreground'}`} style={{ fontVariantNumeric: 'tabular-nums' }}>
+                          Due: {formatDate(t.deadline)}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+                {tasks.length > 3 && (
+                  <div className="text-xs text-muted-foreground text-center">
+                    {tasks.length - 3} more tasks...
+                  </div>
+                )}
+              </div>
             </div>
           )}
         </div>

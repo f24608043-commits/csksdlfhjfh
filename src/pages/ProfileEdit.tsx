@@ -125,7 +125,7 @@ export default function ProfileEditPage() {
     setNoteLinkedTask(note.linked_task_id || '');
   };
 
-  if (!profile) return <AppShell><div className="p-8 text-foreground">Loading...</div></AppShell>;
+  if (!profile) return <AppShell><div className="main-content text-foreground">Loading...</div></AppShell>;
 
   const filterTabs: { label: string; value: typeof filter }[] = [
     { label: 'All', value: undefined },
@@ -135,7 +135,7 @@ export default function ProfileEditPage() {
   ];
 
   const noteForm = (onSave: () => void, saveLabel: string) => (
-    <div className="border border-border p-4 mb-4">
+    <div className="border border-border p-4 mb-4 rounded">
       <div className="mb-3">
         <label className="block text-sm font-medium text-foreground mb-1">Title</label>
         <input value={noteTitle} onChange={e => setNoteTitle(e.target.value)} required className="w-full border border-input px-3 py-2 text-sm focus:outline-none focus:border-primary bg-background text-foreground" />
@@ -144,7 +144,7 @@ export default function ProfileEditPage() {
         <label className="block text-sm font-medium text-foreground mb-1">Body</label>
         <textarea value={noteBody} onChange={e => setNoteBody(e.target.value)} rows={3} className="w-full border border-input px-3 py-2 text-sm focus:outline-none focus:border-primary bg-background text-foreground" />
       </div>
-      <div className="flex gap-3 mb-3">
+      <div className="flex flex-col sm:flex-row gap-3 mb-3">
         <div className="flex-1">
           <label className="block text-sm font-medium text-foreground mb-1">Priority</label>
           <select value={notePriority} onChange={e => setNotePriority(e.target.value as any)} className="w-full border border-input px-3 py-2 text-sm focus:outline-none focus:border-primary bg-background text-foreground">
@@ -164,147 +164,168 @@ export default function ProfileEditPage() {
         </select>
       </div>
       {noteError && <p className="text-xs text-destructive mb-3">{noteError}</p>}
-      <div className="flex gap-2">
-        <button onClick={onSave} className="bg-primary text-primary-foreground px-4 py-2 text-sm hover:opacity-90">{saveLabel}</button>
-        <button onClick={() => { resetForm(); setShowCreate(false); setEditingId(null); }} className="border border-border text-foreground px-4 py-2 text-sm hover:bg-secondary/50">Cancel</button>
+      <div className="flex flex-col sm:flex-row gap-2">
+        <button onClick={onSave} className="bg-primary text-primary-foreground px-4 py-2 text-sm hover:opacity-90 w-full sm:w-auto">{saveLabel}</button>
+        <button onClick={() => { resetForm(); setShowCreate(false); setEditingId(null); }} className="border border-border text-foreground px-4 py-2 text-sm hover:bg-secondary/50 w-full sm:w-auto">Cancel</button>
       </div>
     </div>
   );
 
   return (
     <AppShell>
-      <div className="p-6 max-w-6xl">
-        <div className="lg:grid lg:grid-cols-3 gap-6">
-          {/* Left column */}
-          <div className="col-span-1 mb-6 lg:mb-0">
-            <div className="flex items-center gap-3 mb-4">
-              <Avatar url={profile.avatar_url} name={profile.display_name} size="lg" />
+      <div className="profile-layout section">
+        {/* Profile Header */}
+        <div className="text-center mb-8">
+          <div className="flex flex-col items-center gap-4 mb-6">
+            <Avatar url={profile.avatar_url} name={profile.display_name} size="lg" />
+            <div>
               <label className="text-sm text-primary hover:underline cursor-pointer">
                 {uploading ? 'Uploading...' : 'Change avatar'}
                 <input type="file" accept="image/*" onChange={handleAvatarUpload} className="hidden" />
               </label>
             </div>
-            <h1 className="text-xl font-bold text-foreground">
-              {profile.display_name}
-              {profile.is_superadmin && <span className="text-primary text-xs ml-2 font-bold">SUPER</span>}
-            </h1>
-            <p className="text-sm text-muted-foreground">@{profile.username}</p>
-            {profile.bio && <p className="text-sm text-foreground mt-2">{profile.bio}</p>}
-
-            <div className="border-t border-border mt-4 pt-4">
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">Communities</p>
-              {communities.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No communities.</p>
-              ) : (
-                communities.map((c: any) => (
-                  <Link key={c.id} to={`/c/${c.slug}`} className="flex items-center gap-2 py-1 text-sm text-foreground hover:underline">
-                    <Avatar url={c.avatar_url} name={c.name} size="sm" />
-                    <span>{c.name}</span>
-                    <span className={`text-xs px-1.5 py-0.5 ${c.role === 'owner' ? 'bg-primary/10 text-primary' : 'bg-secondary text-muted-foreground'}`}>{c.role}</span>
-                  </Link>
-                ))
-              )}
-            </div>
-
-            <div className="border-t border-border mt-4 pt-4">
-              {msg && <p className={`text-xs mb-3 ${msgType === 'error' ? 'text-destructive' : 'text-green-600'}`}>{msg}</p>}
-              <form onSubmit={handleSave}>
-                <div className="mb-3">
-                  <label className="block text-sm font-medium text-foreground mb-1">Display Name</label>
-                  <input value={displayName} onChange={e => setDisplayName(e.target.value)} required className="w-full border border-input px-3 py-2 text-sm focus:outline-none focus:border-primary bg-background text-foreground" />
-                </div>
-                <div className="mb-3">
-                  <label className="block text-sm font-medium text-foreground mb-1">Bio</label>
-                  <textarea value={bio} onChange={e => setBio(e.target.value)} className="w-full border border-input px-3 py-2 text-sm focus:outline-none focus:border-primary bg-background text-foreground" rows={3} />
-                </div>
-                <button type="submit" disabled={saving} className="bg-primary text-primary-foreground px-4 py-2 text-sm font-medium hover:opacity-90 disabled:opacity-50">
-                  {saving ? 'Saving...' : 'Save Profile'}
-                </button>
-              </form>
-            </div>
           </div>
+          
+          <h1 className="text-xl font-bold text-foreground mb-1">
+            {profile.display_name}
+            {profile.is_superadmin && <span className="text-primary text-xs ml-2 font-bold">SUPER</span>}
+          </h1>
+          <p className="text-sm text-muted-foreground">@{profile.username}</p>
+          {profile.bio && <p className="text-sm text-foreground mt-2 text-container max-w-md">{profile.bio}</p>}
+        </div>
 
-          {/* Right column — Notes */}
-          <div className="col-span-2">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Notes & Tasks</h2>
-              <button
-                onClick={() => { setShowCreate(!showCreate); setEditingId(null); resetForm(); }}
-                className="bg-primary text-primary-foreground px-3 py-1 text-sm hover:opacity-90"
-              >
-                {showCreate ? 'Cancel' : '+ New Note'}
-              </button>
-            </div>
-
-            <div className="flex gap-1 mb-4">
-              {filterTabs.map(tab => (
-                <button
-                  key={tab.label}
-                  onClick={() => setFilter(tab.value)}
-                  className={`px-3 py-1 text-sm ${filter === tab.value ? 'bg-primary text-primary-foreground' : 'bg-secondary text-foreground hover:bg-secondary/80'}`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-
-            {showCreate && noteForm(handleCreateNote, 'Save')}
-
-            {notesLoading ? (
-              <p className="text-sm text-muted-foreground">Loading...</p>
-            ) : notes.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No notes yet. Create one to get started.</p>
+        {/* Communities */}
+        <div className="w-full max-w-lg mb-8">
+          <div className="card border-t border-border pt-4 mb-6">
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">Communities</p>
+            {communities.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No communities.</p>
             ) : (
               <div className="space-y-2">
-                {notes.map(note => (
-                  editingId === note.id ? (
-                    <div key={note.id}>{noteForm(() => handleUpdateNote(note.id), 'Save changes')}</div>
-                  ) : (
-                    <div
-                      key={note.id}
-                      className={`border border-border p-3 ${note.status === 'done' ? 'bg-secondary/50' : note.status === 'archived' ? 'bg-yellow-50 opacity-70' : 'bg-background'}`}
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-2 flex-1 min-w-0">
-                          <div className={`w-2 h-2 shrink-0 rounded-full ${priorityDot[note.priority]}`} />
-                          <span className={`text-sm font-medium text-foreground ${note.status === 'done' ? 'line-through text-muted-foreground' : ''}`}>{note.title}</span>
-                        </div>
-                        <div className="flex gap-1 shrink-0">
-                          {note.status === 'active' && (
-                            <button onClick={() => handleMarkDone(note)} className="text-xs text-primary hover:underline">Done</button>
-                          )}
-                          <button onClick={() => startEdit(note)} className="text-xs text-muted-foreground hover:underline">Edit</button>
-                          {deleteConfirmId === note.id ? (
-                            <span className="text-xs">
-                              Delete? <button onClick={async () => { await remove(note.id); setDeleteConfirmId(null); }} className="text-destructive hover:underline">Confirm</button>
-                              {' '}<button onClick={() => setDeleteConfirmId(null)} className="text-muted-foreground hover:underline">Cancel</button>
-                            </span>
-                          ) : (
-                            <button onClick={() => setDeleteConfirmId(note.id)} className="text-xs text-destructive hover:underline">Delete</button>
-                          )}
-                        </div>
-                      </div>
-                      {note.body && <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{note.body}</p>}
-                      {note.progress > 0 && (
-                        <div className="mt-2 flex items-center gap-2">
-                          <div className="flex-1 bg-secondary h-1.5">
-                            <div className="h-full bg-primary" style={{ width: `${note.progress}%` }} />
-                          </div>
-                          <span className="text-xs text-muted-foreground" style={{ fontVariantNumeric: 'tabular-nums' }}>{note.progress}%</span>
-                        </div>
-                      )}
-                      {note.tasks && (
-                        <p className="text-xs text-muted-foreground mt-1">
-                          Linked: <Link to={`/c/${note.tasks.communities?.slug}/tasks`} className="text-primary hover:underline">{note.tasks.title}</Link>
-                        </p>
-                      )}
-                      <p className="text-xs text-muted-foreground mt-1">{formatDate(note.updated_at)}</p>
-                    </div>
-                  )
+                {communities.map((c: any) => (
+                  <Link key={c.id} to={`/c/${c.slug}`} className="flex items-center gap-2 py-1 text-sm text-foreground hover:underline">
+                    <Avatar url={c.avatar_url} name={c.name} size="sm" />
+                    <span className="truncate">{c.name}</span>
+                    <span className={`text-xs px-1.5 py-0.5 flex-shrink-0 ${c.role === 'owner' ? 'bg-primary/10 text-primary' : 'bg-secondary text-muted-foreground'}`}>{c.role}</span>
+                  </Link>
                 ))}
               </div>
             )}
           </div>
+        </div>
+
+        {/* Profile Edit Form */}
+        <div className="w-full max-w-lg mb-8">
+          <div className="card border-t border-border pt-4">
+            {msg && <p className={`text-xs mb-3 ${msgType === 'error' ? 'text-destructive' : 'text-green-600'}`}>{msg}</p>}
+            <form onSubmit={handleSave}>
+              <div className="mb-3">
+                <label className="block text-sm font-medium text-foreground mb-1">Display Name</label>
+                <input value={displayName} onChange={e => setDisplayName(e.target.value)} required className="w-full border border-input px-3 py-2 text-sm focus:outline-none focus:border-primary bg-background text-foreground" />
+              </div>
+              <div className="mb-3">
+                <label className="block text-sm font-medium text-foreground mb-1">Bio</label>
+                <textarea value={bio} onChange={e => setBio(e.target.value)} className="w-full border border-input px-3 py-2 text-sm focus:outline-none focus:border-primary bg-background text-foreground" rows={3} />
+              </div>
+              <button type="submit" disabled={saving} className="bg-primary text-primary-foreground px-4 py-2 text-sm font-medium hover:opacity-90 disabled:opacity-50 w-full sm:w-auto">
+                {saving ? 'Saving...' : 'Save Profile'}
+              </button>
+            </form>
+          </div>
+        </div>
+
+        {/* Notes & Tasks - Lazy loaded */}
+        <div className="w-full max-w-lg">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+            <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Notes & Tasks</h2>
+            <button
+              onClick={() => { setShowCreate(!showCreate); setEditingId(null); resetForm(); }}
+              className="bg-primary text-primary-foreground px-3 py-1 text-sm hover:opacity-90 w-full sm:w-auto"
+            >
+              {showCreate ? 'Cancel' : '+ New Note'}
+            </button>
+          </div>
+
+          <div className="flex flex-wrap gap-1 mb-4">
+            {filterTabs.map(tab => (
+              <button
+                key={tab.label}
+                onClick={() => setFilter(tab.value)}
+                className={`px-3 py-1 text-sm ${filter === tab.value ? 'bg-primary text-primary-foreground' : 'bg-secondary text-foreground hover:bg-secondary/80'}`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          {showCreate && noteForm(handleCreateNote, 'Save')}
+
+          {notesLoading ? (
+            <p className="text-sm text-muted-foreground">Loading...</p>
+          ) : notes.length === 0 ? (
+            <div className="text-center py-8">
+              <p className="text-sm text-muted-foreground">No notes yet. Create one to get started.</p>
+            </div>
+          ) : (
+            <div className="notes-panel space-y-3">
+              {notes.slice(0, 5).map(note => (
+                editingId === note.id ? (
+                  <div key={note.id} className="col-span-full">{noteForm(() => handleUpdateNote(note.id), 'Save changes')}</div>
+                ) : (
+                  <div
+                    key={note.id}
+                    className={`card ${note.status === 'done' ? 'bg-secondary/50' : note.status === 'archived' ? 'bg-yellow-50 opacity-70' : 'bg-background'}`}
+                  >
+                    <div className="flex items-start justify-between gap-2 mb-2">
+                      <div className="flex items-center gap-2 flex-1 min-w-0">
+                        <div className={`w-2 h-2 shrink-0 rounded-full ${priorityDot[note.priority]}`} />
+                        <span className={`text-sm font-medium text-foreground ${note.status === 'done' ? 'line-through text-muted-foreground' : ''}`}>{note.title}</span>
+                      </div>
+                      <div className="flex gap-1 shrink-0">
+                        {note.status === 'active' && (
+                          <button onClick={() => handleMarkDone(note)} className="text-xs text-primary hover:underline">Done</button>
+                        )}
+                        <button onClick={() => startEdit(note)} className="text-xs text-muted-foreground hover:underline">Edit</button>
+                        {deleteConfirmId === note.id ? (
+                          <span className="text-xs">
+                            Delete? <button onClick={async () => { await remove(note.id); setDeleteConfirmId(null); }} className="text-destructive hover:underline">Confirm</button>
+                            {' '}<button onClick={() => setDeleteConfirmId(null)} className="text-muted-foreground hover:underline">Cancel</button>
+                          </span>
+                        ) : (
+                          <button onClick={() => setDeleteConfirmId(note.id)} className="text-xs text-destructive hover:underline">Delete</button>
+                        )}
+                      </div>
+                    </div>
+                    {note.body && <p className="text-sm text-muted-foreground mb-2 line-clamp-2 text-container">{note.body}</p>}
+                    {note.progress > 0 && (
+                      <div className="mb-2 flex items-center gap-2">
+                        <div className="flex-1 bg-secondary h-1.5">
+                          <div className="h-full bg-primary" style={{ width: `${note.progress}%` }} />
+                        </div>
+                        <span className="text-xs text-muted-foreground" style={{ fontVariantNumeric: 'tabular-nums' }}>{note.progress}%</span>
+                      </div>
+                    )}
+                    {note.tasks && (
+                      <p className="text-xs text-muted-foreground mb-1">
+                        Linked: <Link to={`/c/${note.tasks.communities?.slug}/tasks`} className="text-primary hover:underline">{note.tasks.title}</Link>
+                      </p>
+                    )}
+                    <p className="text-xs text-muted-foreground">{formatDate(note.updated_at)}</p>
+                  </div>
+                )
+              ))}
+              {notes.length > 5 && (
+                <button 
+                  onClick={() => {
+                    // Load more notes logic here
+                  }}
+                  className="text-xs text-primary hover:underline text-center block"
+                >
+                  Load {notes.length - 5} more notes →
+                </button>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </AppShell>

@@ -67,12 +67,17 @@ export function TopBar({ onToggleSidebar }: { onToggleSidebar?: () => void }) {
 
   return (
     <header className="h-12 border-b border-border flex items-center px-4 bg-background shrink-0">
-      <button onClick={onToggleSidebar} className="mr-3 text-sm text-muted-foreground hover:text-foreground lg:hidden">
-        Menu
+      <button 
+        onClick={onToggleSidebar} 
+        className="mr-3 p-2 text-sm text-muted-foreground hover:text-foreground hover:bg-secondary rounded lg:hidden flex items-center justify-center"
+      >
+        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
       </button>
       <Link to="/dashboard" className="font-bold text-foreground text-base mr-6">WorkHive</Link>
 
-      <div ref={searchRef} className="flex-1 max-w-md relative">
+      <div ref={searchRef} className="flex-1 max-w-md relative hidden sm:block">
         <input
           type="text"
           placeholder="Search users or communities..."
@@ -121,10 +126,22 @@ export function TopBar({ onToggleSidebar }: { onToggleSidebar?: () => void }) {
       </div>
 
       <div className="flex items-center gap-3 ml-4">
-        <Link to="/notifications" className="text-sm text-muted-foreground hover:text-foreground relative">
+        <Link to="/notifications" className="text-sm text-muted-foreground hover:text-foreground relative hidden sm:block">
           Notifications
           {unreadCount > 0 && (
             <span className="absolute -top-1 -right-3 bg-primary text-primary-foreground text-xs px-1.5 py-0.5 font-medium min-w-[18px] text-center">
+              {unreadCount}
+            </span>
+          )}
+        </Link>
+
+        {/* Mobile notification icon */}
+        <Link to="/notifications" className="text-sm text-muted-foreground hover:text-foreground relative sm:hidden">
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+          </svg>
+          {unreadCount > 0 && (
+            <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-xs px-1.5 py-0.5 font-medium min-w-[18px] text-center">
               {unreadCount}
             </span>
           )}

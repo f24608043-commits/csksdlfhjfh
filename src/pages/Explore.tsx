@@ -176,26 +176,26 @@ export default function ExplorePage() {
     c.name.toLowerCase().includes(search.toLowerCase())
   );
 
-  if (loading) return <AppShell><div className="p-8 text-foreground">Loading...</div></AppShell>;
+  if (loading) return <AppShell><div className="main-content text-foreground">Loading...</div></AppShell>;
 
   return (
     <AppShell>
-      <div className="p-6 max-w-4xl">
-        <div className="flex items-center justify-between mb-6">
+      <div className="section">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
           <h1 className="text-xl font-bold text-foreground">Explore Communities</h1>
           <button
             onClick={() => setShowCreate(!showCreate)}
-            className="bg-primary text-primary-foreground px-4 py-2 text-sm font-medium hover:opacity-90"
+            className="bg-primary text-primary-foreground px-4 py-2 text-sm font-medium hover:opacity-90 w-full sm:w-auto"
           >
             {showCreate ? 'Cancel' : 'Create Community'}
           </button>
         </div>
 
         {/* Join by Invite Code */}
-        <div className="border border-border p-4 mb-6">
+        <div className="card mb-6">
           <h2 className="text-sm font-semibold text-foreground mb-2">Join a Community</h2>
           <p className="text-xs text-muted-foreground mb-3">Enter an invite code to join any community (public or private).</p>
-          <div className="flex gap-2">
+          <div className="flex flex-col sm:flex-row gap-2">
             <input
               type="text"
               placeholder="Enter invite code..."
@@ -206,7 +206,7 @@ export default function ExplorePage() {
             <button
               onClick={handleJoinByCode}
               disabled={joinLoading || !inviteInput.trim()}
-              className="bg-primary text-primary-foreground px-4 py-2 text-sm font-medium hover:opacity-90 disabled:opacity-50"
+              className="bg-primary text-primary-foreground px-4 py-2 text-sm font-medium hover:opacity-90 disabled:opacity-50 whitespace-nowrap"
             >
               {joinLoading ? 'Joining...' : 'Join'}
             </button>
@@ -218,7 +218,7 @@ export default function ExplorePage() {
         {error && <p className="text-sm text-destructive mb-4">{error}</p>}
 
         {showCreate && (
-          <div className="border border-border p-4 mb-6">
+          <div className="card mb-6">
             <h2 className="text-base font-semibold text-foreground mb-3">Create Community</h2>
             <form onSubmit={handleCreate}>
               <div className="mb-3">
@@ -236,14 +236,14 @@ export default function ExplorePage() {
                 </label>
               </div>
               {createError && <p className="text-xs text-destructive mb-3">{createError}</p>}
-              <button type="submit" disabled={creating} className="bg-primary text-primary-foreground px-4 py-2 text-sm font-medium hover:opacity-90 disabled:opacity-50">
+              <button type="submit" disabled={creating} className="bg-primary text-primary-foreground px-4 py-2 text-sm font-medium hover:opacity-90 disabled:opacity-50 w-full sm:w-auto">
                 {creating ? 'Creating...' : 'Create'}
               </button>
             </form>
           </div>
         )}
 
-        <div className="mb-4">
+        <div className="card mb-6">
           <input
             type="text"
             placeholder="Search communities..."
@@ -254,25 +254,30 @@ export default function ExplorePage() {
         </div>
 
         {filtered.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No communities found.</p>
+          <div className="text-center py-8">
+            <p className="text-sm text-muted-foreground">No communities found.</p>
+          </div>
         ) : (
-          <div className="border border-border divide-y divide-border">
+          <div className="grid-layout">
             {filtered.map(c => (
-              <div key={c.id} className="px-4 py-3 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <Avatar url={c.avatar_url} name={c.name} size="sm" />
-                  <div>
-                    <Link to={`/c/${c.slug}`} className="text-sm font-medium text-foreground hover:underline">{c.name}</Link>
-                    <p className="text-xs text-muted-foreground mt-0.5">{c.description}</p>
-                    <p className="text-xs text-muted-foreground mt-0.5">{c.member_count} member{c.member_count !== 1 ? 's' : ''}</p>
+              <div key={c.id} className="card">
+                <div className="flex items-start gap-3 mb-3">
+                  <Avatar url={c.avatar_url} name={c.name} size="md" />
+                  <div className="flex-1 min-w-0">
+                    <Link to={`/c/${c.slug}`} className="text-sm font-medium text-foreground hover:underline block truncate">{c.name}</Link>
+                    <p className="text-xs text-muted-foreground mt-1 text-container">{c.description}</p>
+                    <p className="text-xs text-muted-foreground mt-2">{c.member_count} member{c.member_count !== 1 ? 's' : ''}</p>
                   </div>
                 </div>
-                {profile?.is_superadmin && (
-                  <div className="flex gap-2">
-                    <Link to={`/c/${c.slug}/settings`} className="border border-input text-foreground px-3 py-1 text-xs hover:bg-secondary">Edit</Link>
-                    <button onClick={() => handleDeleteCommunity(c.id)} className="bg-destructive text-destructive-foreground px-3 py-1 text-xs hover:opacity-90">Delete</button>
-                  </div>
-                )}
+                <div className="flex items-center justify-between">
+                  <Link to={`/c/${c.slug}`} className="text-xs text-primary hover:underline">View Community</Link>
+                  {profile?.is_superadmin && (
+                    <div className="flex gap-2">
+                      <Link to={`/c/${c.slug}/settings`} className="border border-input text-foreground px-3 py-1 text-xs hover:bg-secondary">Edit</Link>
+                      <button onClick={() => handleDeleteCommunity(c.id)} className="bg-destructive text-destructive-foreground px-3 py-1 text-xs hover:opacity-90">Delete</button>
+                    </div>
+                  )}
+                </div>
               </div>
             ))}
           </div>

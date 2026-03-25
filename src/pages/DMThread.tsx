@@ -82,51 +82,61 @@ export default function DMThreadPage() {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); }
   };
 
-  if (loading) return <AppShell><div className="p-8 text-foreground">Loading...</div></AppShell>;
-  if (!otherUser) return <AppShell><div className="p-8 text-foreground">User not found.</div></AppShell>;
+  if (loading) return <AppShell><div className="main-content text-foreground">Loading...</div></AppShell>;
+  if (!otherUser) return <AppShell><div className="main-content text-foreground">User not found.</div></AppShell>;
 
   return (
     <AppShell>
-      <div className="flex flex-col h-full">
-        <div className="border-b border-border px-4 py-3 flex items-center gap-3 bg-background">
-          <Avatar url={otherUser.avatar_url} name={otherUser.display_name} size="sm" />
-          <div>
-            <h1 className="text-sm font-bold text-foreground">{otherUser.display_name}</h1>
-            <span className="text-xs text-muted-foreground">@{otherUser.username}</span>
+      <div className="messages-layout">
+        <div className="chat-window flex flex-col h-full">
+          <div className="card border-b border-border px-4 py-3 flex items-center gap-3 bg-background shrink-0">
+            <Avatar url={otherUser.avatar_url} name={otherUser.display_name} size="sm" />
+            <div className="flex-1 min-w-0">
+              <h1 className="text-sm font-bold text-foreground truncate">{otherUser.display_name}</h1>
+              <span className="text-xs text-muted-foreground">@{otherUser.username}</span>
+            </div>
           </div>
-        </div>
-        <div className="flex-1 overflow-y-auto px-4 py-4">
-          {messages.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No messages yet. Start a conversation.</p>
-          ) : (
-            messages.map(m => {
-              const isOwn = m.sender_id === profile?.id;
-              return (
-                <div key={m.id} className={`flex mb-2 ${isOwn ? 'justify-end' : 'justify-start'}`}>
-                  <div className="max-w-md">
-                    <div className={`inline-block px-3 py-2 text-sm ${isOwn ? 'bg-primary text-primary-foreground' : 'bg-secondary text-foreground'}`}>
-                      {m.content}
+          <div className="flex-1 overflow-y-auto px-4 py-4">
+            {messages.length === 0 ? (
+              <div className="text-center py-8">
+                <p className="text-sm text-muted-foreground">No messages yet. Start a conversation.</p>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {messages.map(m => {
+                  const isOwn = m.sender_id === profile?.id;
+                  return (
+                    <div key={m.id} className={`flex ${isOwn ? 'justify-end' : 'justify-start'}`}>
+                      <div className={`max-w-xs lg:max-w-md ${isOwn ? 'text-right' : 'text-left'}`}>
+                        <div className={`inline-block px-3 py-2 text-sm rounded-lg ${isOwn ? 'bg-primary text-primary-foreground' : 'bg-secondary text-foreground'} text-container`}>
+                          {m.content}
+                        </div>
+                        <p className="text-xs text-muted-foreground mt-1" style={{ fontVariantNumeric: 'tabular-nums' }}>{formatDate(m.sent_at)}</p>
+                      </div>
                     </div>
-                    <p className="text-xs text-muted-foreground mt-0.5" style={{ fontVariantNumeric: 'tabular-nums' }}>{formatDate(m.sent_at)}</p>
-                  </div>
-                </div>
-              );
-            })
-          )}
-          <div ref={bottomRef} />
-        </div>
-        <div className="border-t border-border px-4 py-3 bg-background">
-          <div className="flex gap-2">
-            <input
-              value={content}
-              onChange={e => setContent(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder="Type a message..."
-              className="flex-1 border border-input px-3 py-2 text-sm focus:outline-none focus:border-primary bg-background text-foreground"
-            />
-            <button onClick={handleSend} disabled={sending || !content.trim()} className="bg-primary text-primary-foreground px-4 py-2 text-sm font-medium hover:opacity-90 disabled:opacity-50">
-              Send
-            </button>
+                  );
+                })}
+              </div>
+            )}
+            <div ref={bottomRef} />
+          </div>
+          <div className="card border-t border-border px-4 py-3 bg-background shrink-0">
+            <div className="flex gap-2">
+              <input
+                value={content}
+                onChange={e => setContent(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder="Type a message..."
+                className="flex-1 border border-input px-3 py-2 text-sm focus:outline-none focus:border-primary bg-background text-foreground"
+              />
+              <button 
+                onClick={handleSend} 
+                disabled={sending || !content.trim()} 
+                className="bg-primary text-primary-foreground px-4 py-2 text-sm font-medium hover:opacity-90 disabled:opacity-50 whitespace-nowrap"
+              >
+                Send
+              </button>
+            </div>
           </div>
         </div>
       </div>

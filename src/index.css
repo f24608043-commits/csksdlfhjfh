@@ -39,9 +39,223 @@
   * {
     @apply border-border;
     border-radius: 0 !important;
+    box-sizing: border-box;
+    max-width: 100%;
   }
   body {
     @apply bg-background text-foreground;
     font-family: system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+  }
+}
+
+/* Instagram-Style Layout System */
+.app-layout {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.app-container {
+  display: flex;
+  width: 100%;
+  max-width: 1100px;
+}
+
+.sidebar {
+  width: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 0;
+  border-right: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-item {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.sidebar-item:hover {
+  background: rgba(255,255,255,0.05);
+}
+
+.sidebar-item.active {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.main-content {
+  flex: 1;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.notes-panel {
+  width: 100%;
+  max-width: 600px;
+  overflow: hidden;
+}
+
+.profile-layout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.section {
+  margin-bottom: 24px;
+}
+
+.section-title {
+  margin-bottom: 12px;
+}
+
+.card {
+  width: 100%;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+h1, h2, h3 {
+  margin-bottom: 12px;
+}
+
+p {
+  line-height: 1.6;
+}
+
+.messages-layout {
+  display: flex;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+/* Responsive Sidebar Behavior */
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    height: 60px;
+    flex-direction: row;
+    justify-content: space-around;
+    padding: 8px 0;
+    border-right: none;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    z-index: 50;
+  }
+
+  .sidebar-item {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 0;
+  }
+
+  .main-content {
+    padding-bottom: 80px; /* Space for mobile sidebar */
+  }
+}
+
+@media (max-width: 1024px) {
+  .main-content {
+    max-width: 100%;
+    padding: 16px;
+  }
+}
+
+/* Legacy responsive layout system (for mobile) */
+.container {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+}
+
+@media (min-width: 1024px) {
+  .container {
+    flex-direction: row;
+  }
+}
+
+.grid-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 768px) {
+  .grid-layout {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid-layout {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Typography and text wrapping */
+.text-container {
+  width: 100%;
+  word-break: break-word;
+  overflow-wrap: break-word;
+}
+
+/* Consistent spacing system */
+.section {
+  padding: 16px;
+}
+
+@media (min-width: 768px) {
+  .section {
+    padding: 24px;
+  }
+}
+
+/* Buttons and inputs scaling */
+button, input {
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  button, input {
+    width: auto;
+  }
+}
+
+/* Images and media */
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Messages container responsive layout */
+.messages-container {
+  display: flex;
+  height: calc(100vh - 60px);
+}
+
+@media (max-width: 768px) {
+  .messages-container {
+    flex-direction: column;
+    height: auto;
+  }
+
+  .chat-list {
+    width: 100%;
+    height: auto;
+  }
+
+  .chat-window {
+    width: 100%;
   }
 }
