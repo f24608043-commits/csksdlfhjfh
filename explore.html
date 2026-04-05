@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>WorkHive Explore</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container": "#1c2025",
+                    "primary": "#c0c1ff",
+                    "on-secondary-fixed-variant": "#404178",
+                    "on-tertiary-container": "#452000",
+                    "on-primary-fixed-variant": "#2f2ebe",
+                    "secondary": "#c0c1ff",
+                    "outline": "#908fa0",
+                    "on-primary": "#1000a9",
+                    "surface-bright": "#36393f",
+                    "secondary-fixed": "#e1e0ff",
+                    "surface": "#101419",
+                    "primary-fixed": "#e1e0ff",
+                    "inverse-surface": "#e0e2ea",
+                    "on-tertiary-fixed": "#301400",
+                    "tertiary-container": "#d97721",
+                    "on-error-container": "#ffdad6",
+                    "error-container": "#93000a",
+                    "surface-variant": "#31353b",
+                    "on-error": "#690005",
+                    "background": "#101419",
+                    "surface-dim": "#101419",
+                    "outline-variant": "#464554",
+                    "on-secondary-container": "#b2b3f2",
+                    "on-surface-variant": "#c7c4d7",
+                    "surface-container-highest": "#31353b",
+                    "on-primary-container": "#0d0096",
+                    "surface-container-high": "#262a30",
+                    "primary-fixed-dim": "#c0c1ff",
+                    "tertiary-fixed": "#ffdcc5",
+                    "on-tertiary-fixed-variant": "#703700",
+                    "on-tertiary": "#4f2500",
+                    "on-secondary": "#292a60",
+                    "secondary-fixed-dim": "#c0c1ff",
+                    "secondary-container": "#42447b",
+                    "tertiary": "#ffb783",
+                    "on-surface": "#e0e2ea",
+                    "surface-container-lowest": "#0a0e13",
+                    "surface-container-low": "#181c21",
+                    "on-secondary-fixed": "#13144a",
+                    "on-primary-fixed": "#07006c",
+                    "on-background": "#e0e2ea",
+                    "primary-container": "#8083ff",
+                    "inverse-primary": "#494bd6",
+                    "inverse-on-surface": "#2d3136",
+                    "tertiary-fixed-dim": "#ffb783",
+                    "error": "#ffb4ab",
+                    "surface-tint": "#c0c1ff"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "fontFamily": {
+                    "headline": ["Inter"],
+                    "body": ["Inter"],
+                    "label": ["Inter"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+        body { font-family: 'Inter', sans-serif; }
+        .glass-card {
+            background: rgba(28, 32, 37, 0.4);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(144, 143, 160, 0.1);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface selection:bg-primary/30">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-6 h-16 bg-slate-950/70 backdrop-blur-xl shadow-[0px_24px_48px_rgba(0,0,0,0.4)]">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-indigo-400 cursor-pointer hover:bg-indigo-500/10 p-2 rounded-full transition-all duration-300">menu</span>
+<span class="text-xl font-black text-indigo-400 tracking-tighter">WorkHive</span>
+</div>
+<div class="flex items-center gap-6">
+<nav class="hidden md:flex gap-8">
+<a class="text-slate-400 hover:bg-indigo-500/10 transition-all duration-300 ease-out px-3 py-1 rounded-md text-sm font-medium" href="#">Dashboard</a>
+<a class="text-indigo-400 font-bold px-3 py-1 rounded-md text-sm" href="#">Explore</a>
+<a class="text-slate-400 hover:bg-indigo-500/10 transition-all duration-300 ease-out px-3 py-1 rounded-md text-sm font-medium" href="#">Tasks</a>
+</nav>
+<div class="h-8 w-8 rounded-full bg-surface-container-highest overflow-hidden border border-outline-variant/30">
+<img alt="User avatar" class="h-full w-full object-cover" data-alt="close-up portrait of a professional man with modern glasses and a friendly expression in a brightly lit studio" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBRJu3DJSHRkMWXJStSz8uc7KPsOsw-y_Z4mjkRXS7DNphKCUmKx57cnomBrvEuD1Az9lklZRL0G6ntXuIPIApbmrbKfcs3wHQ5q2CwU9j6KcqrfgJzXcRog8pQZmHDpe9CTDJDWMf_5809ZxDuyo7sXC7kUQg0qHnoQPvP0GgGYyA2xYjiXezyV1ON1R3oxLq59qq27VWQuPTtrQg8nk80PllRKcUjqv2R8cBHdQaSD9r391su9JDMp1u5T_x1SgG7zmEYu9kSIM4"/>
+</div>
+</div>
+</header>
+<!-- NavigationDrawer (Sidebar) -->
+<aside class="fixed inset-y-0 left-0 z-[60] w-72 bg-slate-950/90 backdrop-blur-2xl hidden md:flex flex-col shadow-2xl rounded-r-2xl border-r border-outline-variant/10">
+<div class="p-8">
+<div class="flex items-center gap-3 mb-10">
+<div class="h-10 w-10 rounded-xl bg-indigo-500/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-indigo-400">hive</span>
+</div>
+<span class="font-black text-indigo-400 text-lg">WorkHive</span>
+</div>
+<div class="flex items-center gap-3 p-3 bg-slate-900/50 rounded-xl mb-8">
+<img alt="User profile" class="h-10 w-10 rounded-lg" data-alt="professional user profile photo with soft lighting and minimalist background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD9t08qsR7QCxrFqcOn_SZs3JrWjRIh2gHQFzKDa68C7a0q_lqZWmv41sseDVtIblE0XFwh0WezT5gx3lOtTN2Lqa1Pd4drhIhuhUqNOoiY1skKQsAE1GHxAG4ErO_tRL-Rl83wbSZqf8CiIu7O3Bd1fqM18ChSLKjWCeTzow1QXVsJaspLMauejtRT4gCnWTwqFuKRyYHLOOWI_trg9QuYqiwQOzOLU8lEw-pYo0U5pjSFrPvTA4xg0xtzyBmJMC3NDNofCoTdOrA"/>
+<div>
+<p class="text-sm font-bold text-on-surface">Alex Rivera</p>
+<p class="text-[10px] uppercase tracking-wider text-slate-500">Pro Plan</p>
+</div>
+</div>
+<nav class="space-y-2">
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800/50 transition-colors group" href="#">
+<span class="material-symbols-outlined text-xl">dashboard</span>
+<span class="text-sm font-medium">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl bg-indigo-500/20 text-indigo-300 border-l-4 border-indigo-500 group" href="#">
+<span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">explore</span>
+<span class="text-sm font-medium">Explore</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800/50 transition-colors group" href="#">
+<span class="material-symbols-outlined text-xl">assignment</span>
+<span class="text-sm font-medium">Tasks</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800/50 transition-colors group" href="#">
+<span class="material-symbols-outlined text-xl">description</span>
+<span class="text-sm font-medium">Notes</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800/50 transition-colors group" href="#">
+<span class="material-symbols-outlined text-xl">settings</span>
+<span class="text-sm font-medium">Settings</span>
+</a>
+</nav>
+</div>
+<div class="mt-auto p-8">
+<span class="text-[10px] text-slate-600 font-medium tracking-widest uppercase">v2.4.0</span>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="pt-24 pb-20 md:pl-72 min-h-screen px-4 md:px-8 bg-surface-container-lowest">
+<div class="max-w-[1100px] mx-auto space-y-12">
+<!-- Search & Filters -->
+<section class="space-y-6">
+<div class="relative group">
+<div class="absolute inset-y-0 left-5 flex items-center pointer-events-none">
+<span class="material-symbols-outlined text-slate-500 group-focus-within:text-indigo-400 transition-colors">search</span>
+</div>
+<input class="w-full bg-surface-container-low border border-outline-variant/10 rounded-2xl py-5 pl-14 pr-6 text-on-surface placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500/40 transition-all shadow-xl" placeholder="Search communities, topics, or creators..." type="text"/>
+</div>
+<div class="flex flex-wrap items-center justify-between gap-4">
+<div class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide">
+<button class="px-5 py-2 rounded-full bg-indigo-500 text-on-primary-fixed font-semibold text-sm">All</button>
+<button class="px-5 py-2 rounded-full bg-surface-container-high text-on-surface-variant hover:bg-surface-bright transition-colors text-sm border border-outline-variant/10">Tech</button>
+<button class="px-5 py-2 rounded-full bg-surface-container-high text-on-surface-variant hover:bg-surface-bright transition-colors text-sm border border-outline-variant/10">Creative</button>
+<button class="px-5 py-2 rounded-full bg-surface-container-high text-on-surface-variant hover:bg-surface-bright transition-colors text-sm border border-outline-variant/10">Business</button>
+<button class="px-5 py-2 rounded-full bg-surface-container-high text-on-surface-variant hover:bg-surface-bright transition-colors text-sm border border-outline-variant/10">Design</button>
+</div>
+<div class="flex items-center gap-4 bg-surface-container-low p-1.5 rounded-full border border-outline-variant/10">
+<button class="px-4 py-1.5 rounded-full bg-surface-bright text-xs font-bold text-primary">Public</button>
+<button class="px-4 py-1.5 rounded-full text-xs font-medium text-slate-500 hover:text-slate-300">Private</button>
+</div>
+</div>
+</section>
+<!-- Featured Carousel -->
+<section class="space-y-4">
+<div class="flex items-center justify-between">
+<h2 class="text-2xl font-bold tracking-tight text-on-surface">Featured Communities</h2>
+<div class="flex gap-2">
+<button class="h-8 w-8 rounded-full border border-outline-variant/20 flex items-center justify-center hover:bg-indigo-500/10 transition-colors"><span class="material-symbols-outlined text-sm">chevron_left</span></button>
+<button class="h-8 w-8 rounded-full border border-outline-variant/20 flex items-center justify-center hover:bg-indigo-500/10 transition-colors"><span class="material-symbols-outlined text-sm">chevron_right</span></button>
+</div>
+</div>
+<div class="flex gap-6 overflow-x-auto pb-4 scrollbar-hide snap-x">
+<div class="min-w-[320px] md:min-w-[440px] h-64 glass-card rounded-3xl p-8 flex flex-col justify-end relative overflow-hidden group snap-start cursor-pointer">
+<div class="absolute inset-0 z-0 opacity-40 group-hover:scale-105 transition-transform duration-700">
+<img class="w-full h-full object-cover" data-alt="futuristic digital server room with neon blue and indigo glowing lights and high-tech circuit patterns" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAyOMucPmupVa4WazPkZipiyf8iyBvX5uLcSDAPmHTkOypInaf3AwG4DiesQrrOLz2KpEhhkQdKTmqwJAiwYoeGHccFwaYv38YdN6CVECO1qNBzO60Mx0HYP2ELy_TIGVp-upTd0Xev6EL7SPahhpc-ox-NnGsuYtz-CPhjyQRtwba7W8PCxoWvDn0Jo-e2B2rlHz35NZQ-SVDI9vE7St-3fGGUYLkfFyXJTwHNXaWAMw23V4tC-DUjzKn7tNe3PPZZsu9g4fRwcd4"/>
+</div>
+<div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent z-10"></div>
+<div class="relative z-20 space-y-2">
+<span class="px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 text-[10px] font-bold uppercase tracking-widest border border-indigo-500/30">Editors Choice</span>
+<h3 class="text-2xl font-bold text-white">Fullstack Architecture</h3>
+<p class="text-sm text-slate-300 line-clamp-2">Master the art of scalable systems with 15k+ senior architects.</p>
+</div>
+</div>
+<div class="min-w-[320px] md:min-w-[440px] h-64 glass-card rounded-3xl p-8 flex flex-col justify-end relative overflow-hidden group snap-start cursor-pointer">
+<div class="absolute inset-0 z-0 opacity-40 group-hover:scale-105 transition-transform duration-700">
+<img class="w-full h-full object-cover" data-alt="abstract flowing liquid metal background with iridescent purple and indigo highlights and soft focus bokeh" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDZrfEKL66G213Ck-QNyc6t7DocV-1VQ_293UPaKQwoeSo-5V3_Bv1NHIScgLhcsomOZbUrNG9XIQoM69WNE6UxaJJ-OTLn9k6NFeFrwSgQpUHeJwlTAmxWIrBLb6k4WbPyxfvcSgP8u0Qpe0Zutyue27W5E7gQ00-evCGryzBEI6k3BJMzHdcOWNXYImku6aQRdcVmZZs2-OzIU9BkKIs11PTLHpl2JPQzHqZME45Dp78sHEBWTxJXca1pnVIG8XYRHZfVkLulUy4"/>
+</div>
+<div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent z-10"></div>
+<div class="relative z-20 space-y-2">
+<span class="px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 text-[10px] font-bold uppercase tracking-widest border border-indigo-500/30">Trending</span>
+<h3 class="text-2xl font-bold text-white">UI/UX Alchemy</h3>
+<p class="text-sm text-slate-300 line-clamp-2">Exploring the boundaries of spatial design and glassmorphism.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Community Grid -->
+<section class="space-y-6">
+<h2 class="text-2xl font-bold tracking-tight text-on-surface">Trending Near You</h2>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+<!-- Community Card -->
+<div class="p-6 bg-surface-container-low rounded-2xl border border-outline-variant/10 hover:border-indigo-500/30 transition-all group hover:shadow-[0_8px_30px_rgb(99,102,241,0.1)]">
+<div class="flex justify-between items-start mb-4">
+<div class="h-12 w-12 rounded-xl bg-surface-container-high flex items-center justify-center border border-outline-variant/10">
+<span class="material-symbols-outlined text-indigo-400">code</span>
+</div>
+<span class="text-xs font-medium text-slate-500 flex items-center gap-1">
+<span class="material-symbols-outlined text-xs">group</span> 12.4k
+                            </span>
+</div>
+<h4 class="text-lg font-bold text-on-surface mb-2">The TypeScript Hive</h4>
+<p class="text-sm text-on-surface-variant mb-6 line-clamp-2">Daily challenges, code reviews, and deep dives into the TS ecosystem.</p>
+<button class="w-full py-2.5 rounded-xl bg-surface-container-high text-primary font-bold text-sm hover:bg-primary hover:text-on-primary transition-all active:scale-95">Join Community</button>
+</div>
+<div class="p-6 bg-surface-container-low rounded-2xl border border-outline-variant/10 hover:border-indigo-500/30 transition-all group">
+<div class="flex justify-between items-start mb-4">
+<div class="h-12 w-12 rounded-xl bg-surface-container-high flex items-center justify-center border border-outline-variant/10">
+<span class="material-symbols-outlined text-indigo-400">palette</span>
+</div>
+<span class="text-xs font-medium text-slate-500 flex items-center gap-1">
+<span class="material-symbols-outlined text-xs">group</span> 8.2k
+                            </span>
+</div>
+<h4 class="text-lg font-bold text-on-surface mb-2">Motion Designers</h4>
+<p class="text-sm text-on-surface-variant mb-6 line-clamp-2">Unlocking the secrets of After Effects, Lottie, and Framer Motion.</p>
+<button class="w-full py-2.5 rounded-xl bg-surface-container-high text-primary font-bold text-sm hover:bg-primary hover:text-on-primary transition-all active:scale-95">Join Community</button>
+</div>
+<div class="p-6 bg-surface-container-low rounded-2xl border border-outline-variant/10 hover:border-indigo-500/30 transition-all group">
+<div class="flex justify-between items-start mb-4">
+<div class="h-12 w-12 rounded-xl bg-surface-container-high flex items-center justify-center border border-outline-variant/10">
+<span class="material-symbols-outlined text-indigo-400">auto_awesome</span>
+</div>
+<span class="text-xs font-medium text-slate-500 flex items-center gap-1">
+<span class="material-symbols-outlined text-xs">group</span> 5.1k
+                            </span>
+</div>
+<h4 class="text-lg font-bold text-on-surface mb-2">AI Innovators</h4>
+<p class="text-sm text-on-surface-variant mb-6 line-clamp-2">Building the future with LLMs, diffusion models, and neural networks.</p>
+<button class="w-full py-2.5 rounded-xl bg-surface-container-high text-primary font-bold text-sm hover:bg-primary hover:text-on-primary transition-all active:scale-95">Join Community</button>
+</div>
+</div>
+</section>
+<!-- Create/Join Section -->
+<section class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center py-12">
+<div class="space-y-6">
+<div class="space-y-2">
+<h3 class="text-3xl font-black tracking-tighter text-on-surface">Can't find your tribe?</h3>
+<p class="text-on-surface-variant max-w-sm">Create a space for your vision and invite the world to collaborate with you.</p>
+</div>
+<button class="flex items-center gap-3 px-8 py-4 rounded-2xl bg-gradient-to-br from-primary to-primary-container text-on-primary-fixed font-black transition-all hover:shadow-[0_0_30px_rgba(99,102,241,0.4)] active:scale-95">
+<span class="material-symbols-outlined">add_circle</span>
+                        Create Community
+                    </button>
+</div>
+<div class="p-8 glass-card rounded-[2rem] space-y-6">
+<div class="flex items-center gap-4">
+<div class="h-12 w-12 rounded-full bg-indigo-500/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-indigo-400">key</span>
+</div>
+<h4 class="text-lg font-bold">Have an invite code?</h4>
+</div>
+<div class="flex gap-2">
+<input class="flex-1 bg-surface-container-lowest border border-outline-variant/20 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500/50" placeholder="HIVE-XXXX-XXXX" type="text"/>
+<button class="px-6 py-3 rounded-xl bg-surface-container-highest text-primary font-bold text-sm hover:bg-surface-bright transition-colors">Join</button>
+</div>
+</div>
+</section>
+<!-- Empty State Concept (Footer-ish) -->
+<div class="text-center py-20 opacity-50 space-y-4">
+<div class="h-1 w-24 bg-gradient-to-r from-transparent via-indigo-500/20 to-transparent mx-auto"></div>
+<p class="text-xs uppercase tracking-widest font-bold text-slate-500">More communities are joining the hive every minute</p>
+</div>
+</div>
+</main>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="md:hidden fixed bottom-0 w-full z-50 flex justify-around items-center px-4 py-3 bg-slate-950/80 backdrop-blur-lg shadow-[0_-4px_20px_rgba(0,0,0,0.5)] rounded-t-xl">
+<a class="flex items-center justify-center text-slate-500 p-3 hover:text-indigo-400 active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined text-2xl">home</span>
+</a>
+<a class="flex items-center justify-center bg-indigo-500/20 text-indigo-300 rounded-xl p-3 shadow-[inset_0px_1px_1px_rgba(192,193,255,0.1)] active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 1;">search</span>
+</a>
+<a class="flex items-center justify-center text-slate-500 p-3 hover:text-indigo-400 active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined text-2xl">notifications</span>
+</a>
+<a class="flex items-center justify-center text-slate-500 p-3 hover:text-indigo-400 active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined text-2xl">person</span>
+</a>
+</nav>
+</body></html>

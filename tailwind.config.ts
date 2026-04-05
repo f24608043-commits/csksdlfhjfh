@@ -57,6 +57,25 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+        workhive: {
+          background: "#0B0F14",
+          surface: {
+            DEFAULT: "#111827",
+            alt: "#0F172A",
+            container: "#1c2025",
+            high: "#262a30",
+            highest: "#31353b",
+            low: "#181c21",
+            lowest: "#0a0e13",
+          },
+          primary: "#6366F1",
+          secondary: "#22C55E",
+          danger: "#EF4444",
+          text: {
+            primary: "#E5E7EB",
+            secondary: "#9CA3AF",
+          },
+        },
       },
       borderRadius: {
         lg: "var(--radius)",

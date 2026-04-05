@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/components/AuthProvider';
-import { AppShell } from '@/components/layout/AppShell';
-import { Avatar } from '@/components/Avatar';
+import { WorkHiveLayout } from '@/workhive/components/WorkHiveLayout';
 import { Community, CommunityMember, Profile } from '@/types';
-import { formatDate } from '@/lib/utils';
 
 export default function CommunityMembersPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -15,8 +13,7 @@ export default function CommunityMembersPage() {
   const [membership, setMembership] = useState<CommunityMember | null>(null);
   const [members, setMembers] = useState<(CommunityMember & { profile: Profile })[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
+  const [actionLoading, setActionLoading] = useState<string | null>(null);
 
   const loadMembers = async (communityId: string) => {
     const { data } = await supabase
@@ -42,37 +39,36 @@ export default function CommunityMembersPage() {
     load();
   }, [slug, profile]);
 
-  const handleAction = async (action: () => Promise<void>, successMsg: string) => {
-    setError('');
-    setSuccess('');
+  const handleAction = async (userId: string, action: () => Promise<void>) => {
+    setActionLoading(userId);
     try {
       await action();
-      setSuccess(successMsg);
       if (community) await loadMembers(community.id);
     } catch (e: any) {
-      setError(e.message || 'An error occurred.');
+      alert(e.message || 'Action failed.');
+    } finally {
+      setActionLoading(null);
     }
   };
 
-  const handlePromote = (userId: string) => handleAction(async () => {
-    if (membership?.role !== 'owner' && !profile?.is_superadmin) throw new Error('Only the owner can promote members.');
+  const handlePromote = (userId: string) => handleAction(userId, async () => {
+    if (membership?.role !== 'owner' && !profile?.is_superadmin) throw new Error('Admin authorization required.');
     await supabase.from('community_members').update({ role: 'admin' }).eq('community_id', community!.id).eq('user_id', userId);
-  }, 'Member promoted to admin.');
+  });
 
-  const handleDemote = (userId: string) => handleAction(async () => {
-    if (membership?.role !== 'owner' && !profile?.is_superadmin) throw new Error('Only the owner can demote admins.');
+  const handleDemote = (userId: string) => handleAction(userId, async () => {
+    if (membership?.role !== 'owner' && !profile?.is_superadmin) throw new Error('Admin authorization required.');
     await supabase.from('community_members').update({ role: 'member' }).eq('community_id', community!.id).eq('user_id', userId);
-  }, 'Admin demoted to member.');
+  });
 
-  const handleRemove = (userId: string) => handleAction(async () => {
+  const handleRemove = (userId: string) => handleAction(userId, async () => {
     await supabase.from('community_members').delete().eq('community_id', community!.id).eq('user_id', userId);
-  }, 'Member removed.');
+  });
 
   const handleLeave = async () => {
     if (!community || !profile) return;
-    setError(''); setSuccess('');
     if (membership?.role === 'owner') {
-      setError('Transfer ownership or delete the community first.');
+      alert('You must transfer ownership before leaving.');
       return;
     }
     await supabase.from('community_members').delete().eq('community_id', community.id).eq('user_id', profile.id);
@@ -80,52 +76,92 @@ export default function CommunityMembersPage() {
     navigate('/dashboard');
   };
 
-  if (loading) return <AppShell><div className="p-8 text-foreground">Loading...</div></AppShell>;
-  if (!community || !membership) return <AppShell><div className="p-8 text-foreground">Not a member.</div></AppShell>;
+  if (loading) return <WorkHiveLayout activeTab="dashboard"><div className="flex h-screen items-center justify-center animate-pulse">Syncing Registry...</div></WorkHiveLayout>;
+  if (!community || !membership) return <WorkHiveLayout activeTab="dashboard"><div className="p-10 text-center font-bold">Access Restricted</div></WorkHiveLayout>;
 
   const isOwner = membership.role === 'owner' || profile?.is_superadmin;
   const isAdminOrOwner = membership.role === 'owner' || membership.role === 'admin' || profile?.is_superadmin;
 
   return (
-    <AppShell>
-      <div className="p-6 max-w-4xl">
-        <div className="flex items-center justify-between mb-4">
-          <h1 className="text-base font-bold text-foreground">{community.name} — Members</h1>
-          {membership.role !== 'owner' && (
-            <button onClick={handleLeave} className="text-destructive text-sm hover:underline">Leave Community</button>
-          )}
+    <WorkHiveLayout activeTab="dashboard">
+      <div className="max-w-xl mx-auto pb-20 space-y-8">
+        
+        {/* Header - IG Style */}
+        <div className="px-4 pt-10 flex items-center justify-between">
+           <div>
+              <h1 className="text-xl font-bold tracking-tight">Sector Personnel</h1>
+              <p className="text-[10px] text-[#888] font-bold uppercase tracking-widest">{community.name}</p>
+           </div>
+           {membership.role !== 'owner' && (
+              <button 
+                onClick={handleLeave} 
+                className="text-[10px] font-bold text-red-500 uppercase tracking-widest border border-red-500/20 px-3 py-1 rounded-full hover:bg-red-50 transition-all"
+              >
+                 Vacate
+              </button>
+           )}
         </div>
-        {error && <p className="text-xs text-destructive mb-4">{error}</p>}
-        {success && <p className="text-xs text-green-600 mb-4">{success}</p>}
-        <div className="border border-border divide-y divide-border">
-          {members.length === 0 ? (
-            <p className="px-4 py-3 text-sm text-muted-foreground">No members found.</p>
-          ) : members.map(m => (
-            <div key={m.id} className="px-4 py-3 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <Avatar url={m.profile.avatar_url} name={m.profile.display_name} size="sm" />
-                <div>
-                  <span className="text-sm font-medium text-foreground">{m.profile.display_name}</span>
-                  <span className="text-xs text-muted-foreground ml-2">@{m.profile.username}</span>
-                  <span className={`text-xs px-2 py-0.5 ml-2 ${m.role === 'owner' ? 'bg-primary/10 text-primary' : m.role === 'admin' ? 'bg-orange-100 text-orange-700' : 'bg-secondary text-muted-foreground'}`}>{m.role}</span>
-                </div>
-              </div>
-              <div className="flex gap-2 text-xs items-center">
-                <span className="text-muted-foreground" style={{ fontVariantNumeric: 'tabular-nums' }}>{formatDate(m.joined_at)}</span>
-                {m.user_id !== profile?.id && isOwner && m.role === 'member' && (
-                  <button onClick={() => handlePromote(m.user_id)} className="text-primary hover:underline">Promote</button>
-                )}
-                {m.user_id !== profile?.id && isOwner && m.role === 'admin' && (
-                  <button onClick={() => handleDemote(m.user_id)} className="text-primary hover:underline">Demote</button>
-                )}
-                {m.user_id !== profile?.id && isAdminOrOwner && m.role !== 'owner' && !(membership.role === 'admin' && m.role === 'admin') && (
-                  <button onClick={() => handleRemove(m.user_id)} className="text-destructive hover:underline">Remove</button>
-                )}
-              </div>
-            </div>
-          ))}
+
+        {/* Member List */}
+        <div className="px-4 space-y-1">
+           {members.length === 0 ? (
+             <div className="py-20 text-center space-y-4 opacity-30">
+                <span className="material-symbols-outlined text-5xl">person_off</span>
+                <p className="text-[10px] font-bold uppercase tracking-[0.4em]">Registry Empty</p>
+             </div>
+           ) : (
+             members.map(m => {
+               const isOwn = m.user_id === profile?.id;
+               const canManage = !isOwn && (isOwner || (isAdminOrOwner && m.role === 'member'));
+               
+               return (
+                 <div key={m.id} className="flex items-center justify-between py-4 group animate-in fade-in duration-500">
+                    <div className="flex items-center gap-4">
+                       <div className="h-12 w-12 rounded-full border border-[#E5E5E5] p-0.5 bg-white overflow-hidden">
+                          <div className="h-full w-full rounded-full border border-black/5 overflow-hidden bg-[#F7F7F7]">
+                             {m.profile.avatar_url ? (
+                               <img src={m.profile.avatar_url} className="h-full w-full object-cover" />
+                             ) : (
+                               <div className="h-full w-full flex items-center justify-center text-[#111] text-lg font-bold uppercase">{m.profile.display_name[0]}</div>
+                             )}
+                          </div>
+                       </div>
+                       <div className="space-y-0.5">
+                          <div className="flex items-center gap-2">
+                             <h3 className="text-sm font-bold truncate">{m.profile.display_name}</h3>
+                             <span className={`text-[8px] font-bold uppercase tracking-widest px-1.5 py-0.5 rounded-full border ${m.role === 'owner' ? 'bg-indigo-50 text-indigo-600 border-indigo-100' : m.role === 'admin' ? 'bg-amber-50 text-amber-600 border-amber-100' : 'bg-emerald-50 text-emerald-600 border-emerald-100'}`}>
+                                {m.role}
+                             </span>
+                          </div>
+                          <p className="text-[10px] text-[#888] font-bold uppercase tracking-widest">@{m.profile.username}</p>
+                       </div>
+                    </div>
+
+                    {canManage && (
+                       <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-all">
+                          {isOwner && m.role === 'member' && (
+                             <button onClick={() => handlePromote(m.user_id)} className="p-2 hover:bg-[#F7F7F7] rounded-full text-indigo-500 transition-all" title="Promote">
+                                <span className="material-symbols-outlined text-lg">arrow_upward</span>
+                             </button>
+                          )}
+                          {isOwner && m.role === 'admin' && (
+                             <button onClick={() => handleDemote(m.user_id)} className="p-2 hover:bg-[#F7F7F7] rounded-full text-amber-500 transition-all" title="Demote">
+                                <span className="material-symbols-outlined text-lg">arrow_downward</span>
+                             </button>
+                          )}
+                          <button onClick={() => handleRemove(m.user_id)} className="p-2 hover:bg-[#F7F7F7] rounded-full text-red-500 transition-all" title="Remove">
+                             <span className="material-symbols-outlined text-lg">close</span>
+                          </button>
+                       </div>
+                    )}
+                 </div>
+               );
+             })
+           )}
         </div>
       </div>
-    </AppShell>
+    </WorkHiveLayout>
   );
 }
+
+

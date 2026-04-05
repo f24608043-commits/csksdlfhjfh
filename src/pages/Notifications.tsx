@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/components/AuthProvider';
-import { AppShell } from '@/components/layout/AppShell';
+import { WorkHiveLayout } from '@/workhive/components/WorkHiveLayout';
 import { Avatar } from '@/components/Avatar';
 import { Task, DirectMessage, Profile } from '@/types';
 import { formatDate } from '@/lib/utils';
@@ -25,21 +25,21 @@ export default function NotificationsPage() {
       const [recentRes, overdueRes, upcomingRes, dmsRes] = await Promise.all([
         supabase
           .from('tasks')
-          .select('id, title, status, deadline, created_at, community_id, assigned_to, assigned_by, description, priority, progress, updated_at, communities(name, slug)')
+          .select('*, communities(name, slug)')
           .eq('assigned_to', profile.id)
           .gte('created_at', sevenDaysAgo)
           .order('created_at', { ascending: false })
           .limit(20),
         supabase
           .from('tasks')
-          .select('id, title, status, deadline, created_at, community_id, assigned_to, assigned_by, description, priority, progress, updated_at, communities(name, slug)')
+          .select('*, communities(name, slug)')
           .eq('assigned_to', profile.id)
           .neq('status', 'done')
           .lt('deadline', now)
           .order('deadline', { ascending: true }),
         supabase
           .from('tasks')
-          .select('id, title, status, deadline, created_at, community_id, assigned_to, assigned_by, description, priority, progress, updated_at, communities(name, slug)')
+          .select('*, communities(name, slug)')
           .eq('assigned_to', profile.id)
           .neq('status', 'done')
           .gte('deadline', now)
@@ -47,7 +47,7 @@ export default function NotificationsPage() {
           .order('deadline', { ascending: true }),
         supabase
           .from('direct_messages')
-          .select('id, content, sent_at, sender_id, recipient_id, is_read, sender:profiles!direct_messages_sender_id_fkey(id, username, display_name, avatar_url)')
+          .select('*, sender:profiles!direct_messages_sender_id_fkey(id, username, display_name, avatar_url)')
           .eq('recipient_id', profile.id)
           .eq('is_read', false)
           .order('sent_at', { ascending: false })
@@ -64,77 +64,129 @@ export default function NotificationsPage() {
     load();
   }, [profile]);
 
-  if (loading) return <AppShell><div className="p-8 text-foreground">Loading...</div></AppShell>;
+  if (loading) return <WorkHiveLayout activeTab="notifications"><div className="flex h-screen items-center justify-center animate-pulse">Scanning Transmission Hub...</div></WorkHiveLayout>;
 
   const hasNothing = newTasks.length === 0 && overdueTasks.length === 0 && upcomingTasks.length === 0 && unreadDMs.length === 0;
 
   return (
-    <AppShell>
-      <div className="p-6 max-w-2xl">
-        <h1 className="text-xl font-bold text-foreground mb-6">Notifications</h1>
-        {hasNothing && <p className="text-sm text-muted-foreground">No notifications.</p>}
+    <WorkHiveLayout activeTab="notifications">
+      <div className="max-w-xl mx-auto pb-24 pt-10 px-4 space-y-12 animate-in slide-in-from-bottom duration-700">
+        
+        <header className="px-2">
+           <h2 className="text-xl font-bold tracking-tight">Intelligence Hub</h2>
+           <p className="text-[10px] text-[#888] font-bold uppercase tracking-widest">Active Alerts & Transmissions</p>
+        </header>
 
-        {overdueTasks.length > 0 && (
-          <div className="mb-6">
-            <h2 className="text-base font-semibold text-destructive mb-2">Overdue Tasks</h2>
-            <div className="border border-destructive/30 divide-y divide-border">
+        <section className="space-y-10">
+          {hasNothing && (
+            <div className="py-24 bg-white rounded-3xl border border-dashed border-[#E5E5E5] flex flex-col items-center justify-center space-y-4 opacity-30">
+               <span className="material-symbols-outlined text-6xl">circle_notifications</span>
+               <p className="text-[10px] font-bold uppercase tracking-[0.4em]">Signal Clear</p>
+            </div>
+          )}
+
+          {overdueTasks.length > 0 && (
+            <NotificationCard title="Immediate Compliance Required" type="urgent">
               {overdueTasks.map(t => (
-                <Link key={t.id} to={`/c/${t.community_slug}/tasks`} className="block px-4 py-3 hover:bg-secondary/50">
-                  <p className="text-sm text-foreground font-medium">{t.title}</p>
-                  <p className="text-xs text-destructive">{t.community_name} · Due {formatDate(t.deadline!)}</p>
-                </Link>
+                <NotificationItem 
+                  key={t.id} 
+                  to={`/c/${t.community_slug}/tasks`}
+                  title={t.title}
+                  subtitle={`Failed deadline in ${t.community_name}`}
+                  info={`Critical: ${formatDate(t.deadline!)}`}
+                  icon="report_gmailerrorred"
+                  iconColor="text-red-500"
+                />
               ))}
-            </div>
-          </div>
-        )}
+            </NotificationCard>
+          )}
 
-        {upcomingTasks.length > 0 && (
-          <div className="mb-6">
-            <h2 className="text-base font-semibold text-foreground mb-2">Deadlines Within 24 Hours</h2>
-            <div className="border border-border divide-y divide-border">
-              {upcomingTasks.map(t => (
-                <Link key={t.id} to={`/c/${t.community_slug}/tasks`} className="block px-4 py-3 hover:bg-secondary/50">
-                  <p className="text-sm text-foreground">{t.title}</p>
-                  <p className="text-xs text-muted-foreground">{t.community_name} · Due {formatDate(t.deadline!)}</p>
-                </Link>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {newTasks.length > 0 && (
-          <div className="mb-6">
-            <h2 className="text-base font-semibold text-foreground mb-2">Recently Assigned Tasks</h2>
-            <div className="border border-border divide-y divide-border">
-              {newTasks.map(t => (
-                <Link key={t.id} to={`/c/${t.community_slug}/tasks`} className="block px-4 py-3 hover:bg-secondary/50">
-                  <p className="text-sm text-foreground">{t.title}</p>
-                  <p className="text-xs text-muted-foreground">{t.community_name} · {formatDate(t.created_at)}</p>
-                </Link>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {unreadDMs.length > 0 && (
-          <div>
-            <h2 className="text-base font-semibold text-foreground mb-2">Unread Messages</h2>
-            <div className="border border-border divide-y divide-border">
+          {unreadDMs.length > 0 && (
+            <NotificationCard title="Incoming Direct Signals" type="signal">
               {unreadDMs.map(d => (
-                <Link key={d.id} to={`/messages/${d.sender_profile.username}`} className="block px-4 py-3 hover:bg-secondary/50">
-                  <div className="flex items-center gap-2">
-                    <Avatar url={d.sender_profile.avatar_url} name={d.sender_profile.display_name} size="sm" />
-                    <div>
-                      <p className="text-sm text-foreground">{d.sender_profile.display_name}: {d.content}</p>
-                      <p className="text-xs text-muted-foreground">{formatDate(d.sent_at)}</p>
+                <Link key={d.id} to={`/messages/${d.sender_profile.username}`} className="flex items-center gap-4 py-4 group animate-in fade-in duration-500 hover:bg-[#F7F7F7] px-2 rounded-2xl transition-all">
+                    <div className="h-12 w-12 rounded-full border border-[#E5E5E5] p-0.5 bg-white overflow-hidden shrink-0">
+                       <div className="h-full w-full rounded-full border border-black/5 overflow-hidden bg-[#F7F7F7]">
+                          {d.sender_profile.avatar_url ? (
+                             <img src={d.sender_profile.avatar_url} className="h-full w-full object-cover" />
+                          ) : (
+                             <div className="h-full w-full flex items-center justify-center text-sm font-bold uppercase">{d.sender_profile.display_name[0]}</div>
+                          )}
+                       </div>
                     </div>
-                  </div>
+                    <div className="flex-1 min-w-0 space-y-0.5">
+                       <div className="flex items-center justify-between">
+                          <h4 className="text-sm font-bold truncate group-hover:text-indigo-600 transition-colors">{d.sender_profile.display_name}</h4>
+                          <span className="text-[9px] font-bold text-[#888] uppercase">{formatDate(d.sent_at)}</span>
+                       </div>
+                       <p className="text-[11px] text-[#555] line-clamp-1">{d.content}</p>
+                    </div>
                 </Link>
               ))}
-            </div>
-          </div>
-        )}
+            </NotificationCard>
+          )}
+
+          {upcomingTasks.length > 0 && (
+            <NotificationCard title="Urgent Timeouts" type="standard">
+              {upcomingTasks.map(t => (
+                <NotificationItem 
+                  key={t.id} 
+                  to={`/c/${t.community_slug}/tasks`}
+                  title={t.title}
+                  subtitle={`Task nearing deadline in ${t.community_name}`}
+                  info={`Due: ${formatDate(t.deadline!)}`}
+                  icon="alarm"
+                />
+              ))}
+            </NotificationCard>
+          )}
+
+          {newTasks.length > 0 && (
+            <NotificationCard title="New Directives" type="standard">
+              {newTasks.map(t => (
+                <NotificationItem 
+                  key={t.id} 
+                  to={`/c/${t.community_slug}/tasks`}
+                  title={t.title}
+                  subtitle={`New assignment in ${t.community_name}`}
+                  info={`Received: ${formatDate(t.created_at)}`}
+                  icon="assignment_ind"
+                />
+              ))}
+            </NotificationCard>
+          )}
+        </section>
       </div>
-    </AppShell>
+    </WorkHiveLayout>
   );
 }
+
+const NotificationCard = ({ children, title, type }: { children: React.ReactNode, title: string, type: 'urgent' | 'standard' | 'signal' }) => (
+  <div className="space-y-4">
+    <div className="flex items-center gap-3 px-2">
+      <div className={`h-1.5 w-1.5 rounded-full ${type === 'urgent' ? 'bg-red-500' : type === 'signal' ? 'bg-indigo-500' : 'bg-amber-500'} animate-pulse`}></div>
+      <h3 className="text-[10px] font-bold text-[#888] uppercase tracking-[0.2em]">{title}</h3>
+    </div>
+    <div className="bg-white rounded-3xl border border-[#E5E5E5] p-2 space-y-1">
+       {children}
+    </div>
+  </div>
+);
+
+const NotificationItem = ({ to, title, subtitle, info, icon, iconColor = "text-[#111]" }: { to: string, title: string, subtitle: string, info: string, icon?: string, iconColor?: string }) => (
+  <Link to={to} className="flex items-center gap-4 py-4 group animate-in fade-in duration-500 hover:bg-[#F7F7F7] px-4 rounded-2xl transition-all">
+    {icon && (
+      <div className="h-10 w-10 bg-[#F7F7F7] rounded-xl flex items-center justify-center shadow-sm shrink-0">
+         <span className={`material-symbols-outlined text-lg ${iconColor}`}>{icon}</span>
+      </div>
+    )}
+    <div className="flex-1 min-w-0 space-y-0.5">
+       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+          <h4 className="text-sm font-bold truncate group-hover:text-[#00FF00] transition-colors">{title}</h4>
+          <span className="text-[9px] font-bold text-[#AAA] uppercase">{info}</span>
+       </div>
+       <p className="text-[11px] text-[#888] line-clamp-1">{subtitle}</p>
+    </div>
+  </Link>
+);
+

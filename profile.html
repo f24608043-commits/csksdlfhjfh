@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>WorkHive Profile | Abu Bakar</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-surface": "#e0e2ea",
+                    "inverse-primary": "#494bd6",
+                    "on-primary-fixed-variant": "#2f2ebe",
+                    "on-secondary-fixed": "#13144a",
+                    "on-primary-fixed": "#07006c",
+                    "on-tertiary-container": "#452000",
+                    "secondary-container": "#42447b",
+                    "on-tertiary-fixed-variant": "#703700",
+                    "on-tertiary-fixed": "#301400",
+                    "tertiary-container": "#d97721",
+                    "secondary-fixed": "#e1e0ff",
+                    "primary-fixed-dim": "#c0c1ff",
+                    "tertiary-fixed": "#ffdcc5",
+                    "primary-container": "#8083ff",
+                    "outline": "#908fa0",
+                    "surface-variant": "#31353b",
+                    "on-tertiary": "#4f2500",
+                    "surface": "#101419",
+                    "on-error": "#690005",
+                    "on-secondary-fixed-variant": "#404178",
+                    "on-secondary-container": "#b2b3f2",
+                    "primary": "#c0c1ff",
+                    "error-container": "#93000a",
+                    "surface-bright": "#36393f",
+                    "background": "#101419",
+                    "surface-container-lowest": "#0a0e13",
+                    "surface-dim": "#101419",
+                    "error": "#ffb4ab",
+                    "surface-container-low": "#181c21",
+                    "secondary-fixed-dim": "#c0c1ff",
+                    "on-error-container": "#ffdad6",
+                    "inverse-surface": "#e0e2ea",
+                    "tertiary-fixed-dim": "#ffb783",
+                    "on-primary-container": "#0d0096",
+                    "surface-tint": "#c0c1ff",
+                    "surface-container": "#1c2025",
+                    "inverse-on-surface": "#2d3136",
+                    "surface-container-high": "#262a30",
+                    "tertiary": "#ffb783",
+                    "primary-fixed": "#e1e0ff",
+                    "on-surface-variant": "#c7c4d7",
+                    "on-primary": "#1000a9",
+                    "surface-container-highest": "#31353b",
+                    "secondary": "#c0c1ff",
+                    "on-secondary": "#292a60",
+                    "outline-variant": "#464554",
+                    "on-background": "#e0e2ea"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "fontFamily": {
+                    "headline": ["Inter"],
+                    "body": ["Inter"],
+                    "label": ["Inter"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .glass-header {
+            background: rgba(16, 20, 25, 0.7);
+            backdrop-filter: blur(20px);
+        }
+        .indigo-glow {
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.15);
+        }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface selection:bg-primary/30">
+<!-- Navigation Drawer (Left Anchor) -->
+<aside class="h-screen w-64 fixed left-0 top-0 bg-[#0B0F14] hidden md:flex flex-col z-[60] shadow-2xl shadow-black/50">
+<div class="p-6">
+<span class="text-xl font-black tracking-tighter text-indigo-400">WorkHive</span>
+</div>
+<nav class="flex flex-col gap-2 p-4 pt-4">
+<a class="flex items-center gap-3 px-4 py-3 text-slate-500 hover:text-slate-300 hover:bg-white/5 transition-all duration-300 rounded-lg font-['Inter'] text-sm tracking-wide" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span>Workspace</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-500 hover:text-slate-300 hover:bg-white/5 transition-all duration-300 rounded-lg font-['Inter'] text-sm tracking-wide" href="#">
+<span class="material-symbols-outlined">description</span>
+<span>Notes</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-500 hover:text-slate-300 hover:bg-white/5 transition-all duration-300 rounded-lg font-['Inter'] text-sm tracking-wide" href="#">
+<span class="material-symbols-outlined">check_circle</span>
+<span>Tasks</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-500 hover:text-slate-300 hover:bg-white/5 transition-all duration-300 rounded-lg font-['Inter'] text-sm tracking-wide" href="#">
+<span class="material-symbols-outlined">group</span>
+<span>Communities</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-indigo-400 font-semibold bg-indigo-500/10 rounded-lg font-['Inter'] text-sm tracking-wide" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span>Settings</span>
+</a>
+</nav>
+<div class="mt-auto p-4 m-4 bg-surface-container-lowest rounded-xl">
+<div class="flex items-center gap-3">
+<img class="w-10 h-10 rounded-full object-cover" data-alt="close up professional portrait of a stylish creative lead with glasses in a modern office setting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDBsca8s9OSts1LW1WXvkuuM6ks3hG0GL1DFz3GoOibWpXuO8oluuNIyLHD7goDI4JzDoM_eSiQUbNfKlgzCbUDIJok1B0ocEnjhg0rl6z1eyXb_rRV931GZbl0Qg6iH3XgODoJgm7s1L6vhOGxmPdZvbI3JRHLbFXc2-yon0aV7LeZibitu3LUZJg814UVExcRcHwAtyV9RiFi0yW7b3Rxizhxk118IzWZjVaRFSztYH8t5_EXqmkSGL21ozn6sah-PvK27fRqJSc"/>
+<div class="flex flex-col">
+<span class="text-sm font-bold text-on-surface leading-tight">Alex Rivera</span>
+<span class="text-xs text-on-surface-variant">Celestial Tier</span>
+</div>
+</div>
+</div>
+</aside>
+<!-- Top App Bar -->
+<header class="fixed top-0 right-0 left-0 md:left-64 h-16 glass-header z-50 flex items-center justify-between px-6">
+<div class="flex items-center gap-4">
+<button class="md:hidden text-on-surface">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<h1 class="font-['Inter'] tracking-tight font-bold text-on-surface">Settings</h1>
+</div>
+<div class="flex items-center gap-4">
+<button class="p-2 rounded-full hover:bg-white/5 transition-colors duration-300 text-slate-400">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<div class="w-8 h-8 rounded-full overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="close up headshot of a middle eastern male design professional with a thoughtful expression" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCTMy4-tz3VbNNOWxfzmK6PP-LGUaWEFKb3TuMr_O61fNZUL6ntIdD9nF4R5dCNkfwXR0nnuEljSW7J8QuBAxUwtPegKOLEfEOhAN37hYHN69ytK331UTTz6aF1KZZ5TuJSO3pazALGT-hQ8WN0iikdu_LuxqD0VSze6jL0DAAHfDCz374oownsb9RHL2mGq6t1J6pelxaqHa-p5Wk1vm_o9Tv3U63CfWYCHe6OIj4D2WiBVRBYGtYv_lPX629hxskPh9hs4rpV71k"/>
+</div>
+</div>
+</header>
+<!-- Main Content Stage -->
+<main class="pt-24 pb-12 md:ml-64 px-4 md:px-8 max-w-6xl mx-auto">
+<!-- Profile Header Section -->
+<section class="relative mb-12">
+<div class="flex flex-col md:flex-row items-center md:items-end gap-8">
+<div class="relative group">
+<div class="absolute -inset-1 bg-gradient-to-tr from-primary to-primary-container rounded-full blur opacity-25 group-hover:opacity-40 transition duration-1000"></div>
+<img class="relative w-32 h-32 md:w-40 md:h-40 rounded-full object-cover border-4 border-surface shadow-2xl" data-alt="large professional profile photo of a man named Abu Bakar with dark hair and a creative aura" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA1vSx4mvULOAHzURMFH5ZnRiZFi_cUsMjIoMssCbAajJIKF1QW7L5uXREroxGdYDeG9j6PWDSvL2EWlPHkzDC2WmI0z9z_Af_igMXDlKXoaJAp0x0ynTQuZ-M7JiOKkH70bxOzuYBb3Z3R0XEqD2FO8MT4kW6TAPUEcoNPNXSot5uQ4YQ1PKuOT0UUZbq5_PsQS6Ctdi-o-r8MTva8Cj_SMh4Np-PsfQL2CbrQ88nDtoZoIF8vivjza_4lDMHjdhN9owv74n5X02c"/>
+<button class="absolute bottom-1 right-1 bg-primary text-on-primary-container p-2 rounded-full shadow-lg scale-90 active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-sm">edit</span>
+</button>
+</div>
+<div class="flex-1 text-center md:text-left">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div>
+<h2 class="text-3xl md:text-4xl font-black tracking-tight text-on-surface mb-1">Abu Bakar</h2>
+<p class="text-on-surface-variant font-medium text-lg">Senior Design Lead | Building the future of AI ecosystems</p>
+</div>
+<button class="px-6 py-2.5 bg-primary-container/10 border border-outline-variant/30 text-primary rounded-lg font-semibold hover:bg-primary-container/20 transition-all duration-300">
+                            Edit Profile
+                        </button>
+</div>
+</div>
+</div>
+<!-- Stats Bar (Horizontal Bento Style) -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-10">
+<div class="bg-surface-container-low rounded-xl p-6 flex items-center justify-between group hover:bg-surface-container-high transition-colors">
+<div>
+<p class="text-[10px] uppercase tracking-[0.15em] text-on-surface-variant font-bold mb-1">Communities</p>
+<p class="text-3xl font-black text-on-surface">08</p>
+</div>
+<span class="material-symbols-outlined text-primary/40 text-4xl group-hover:text-primary transition-colors">hub</span>
+</div>
+<div class="bg-surface-container-low rounded-xl p-6 flex items-center justify-between group hover:bg-surface-container-high transition-colors">
+<div>
+<p class="text-[10px] uppercase tracking-[0.15em] text-on-surface-variant font-bold mb-1">Tasks Completed</p>
+<p class="text-3xl font-black text-on-surface">24</p>
+</div>
+<span class="material-symbols-outlined text-primary/40 text-4xl group-hover:text-primary transition-colors">task_alt</span>
+</div>
+<div class="bg-surface-container-low rounded-xl p-6 flex items-center justify-between group hover:bg-surface-container-high transition-colors">
+<div>
+<p class="text-[10px] uppercase tracking-[0.15em] text-on-surface-variant font-bold mb-1">Messages Sent</p>
+<p class="text-3xl font-black text-on-surface">142</p>
+</div>
+<span class="material-symbols-outlined text-primary/40 text-4xl group-hover:text-primary transition-colors">send_and_archive</span>
+</div>
+</div>
+</section>
+<!-- Navigation Tabs -->
+<div class="flex items-center gap-8 mb-8 border-b border-outline-variant/10 overflow-x-auto hide-scrollbar">
+<button class="pb-4 text-indigo-400 font-bold border-b-2 border-indigo-400 flex items-center gap-2 whitespace-nowrap">
+<span class="material-symbols-outlined">description</span> Notes
+            </button>
+<button class="pb-4 text-on-surface-variant hover:text-on-surface font-medium transition-colors flex items-center gap-2 whitespace-nowrap">
+<span class="material-symbols-outlined">check_circle</span> Tasks
+            </button>
+<button class="pb-4 text-on-surface-variant hover:text-on-surface font-medium transition-colors flex items-center gap-2 whitespace-nowrap">
+<span class="material-symbols-outlined">group</span> Communities
+            </button>
+</div>
+<!-- Bento Content Grid -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+<!-- Left Column: Notes (Featured) -->
+<div class="md:col-span-8 flex flex-col gap-6">
+<div class="group relative bg-surface-container rounded-2xl p-6 overflow-hidden border border-white/5">
+<div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+<span class="material-symbols-outlined text-6xl">edit_note</span>
+</div>
+<div class="flex items-center gap-2 mb-4">
+<span class="px-2 py-0.5 rounded bg-primary/10 text-primary text-[10px] font-bold tracking-wider">#AI</span>
+<span class="px-2 py-0.5 rounded bg-secondary-container/20 text-secondary text-[10px] font-bold tracking-wider">#DESIGN</span>
+</div>
+<h3 class="text-xl font-bold text-on-surface mb-2">Neural Interface Design Systems</h3>
+<p class="text-on-surface-variant text-sm leading-relaxed mb-6">Exploration of haptic feedback loops in low-latency environments. Need to sync with the hardware team on latency benchmarks.</p>
+<div class="flex items-center gap-4 text-xs text-on-surface-variant">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">link</span> 3 Linked Tasks
+                        </div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">schedule</span> 2h ago
+                        </div>
+</div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+<div class="bg-surface-container-low rounded-2xl p-6 border border-white/5 hover:bg-surface-container transition-colors">
+<h4 class="font-bold text-on-surface mb-2">Workspace V2 Feedback</h4>
+<p class="text-xs text-on-surface-variant mb-4">Initial notes from stakeholder interviews regarding the new sidebar navigation hierarchy...</p>
+<div class="flex justify-between items-center">
+<span class="text-[10px] text-primary font-bold uppercase tracking-widest">UX Review</span>
+<span class="material-symbols-outlined text-on-surface-variant text-sm">more_horiz</span>
+</div>
+</div>
+<div class="bg-surface-container-low rounded-2xl p-6 border border-white/5 hover:bg-surface-container transition-colors">
+<h4 class="font-bold text-on-surface mb-2">Community Growth Plan</h4>
+<p class="text-xs text-on-surface-variant mb-4">Strategy for Q4 focus on celestial tier memberships and exclusive workshops...</p>
+<div class="flex justify-between items-center">
+<span class="text-[10px] text-tertiary font-bold uppercase tracking-widest">Growth</span>
+<span class="material-symbols-outlined text-on-surface-variant text-sm">more_horiz</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column: Tasks & Communities Quick View -->
+<div class="md:col-span-4 flex flex-col gap-6">
+<!-- Circular Progress Tasks -->
+<div class="bg-surface-container-highest rounded-2xl p-6 shadow-xl indigo-glow">
+<h3 class="text-lg font-bold text-on-surface mb-6 flex items-center justify-between">
+                        Active Tasks
+                        <span class="text-xs text-primary font-normal">View All</span>
+</h3>
+<div class="space-y-6">
+<div class="flex items-center gap-4">
+<div class="relative w-12 h-12 flex items-center justify-center">
+<svg class="w-full h-full transform -rotate-90">
+<circle class="text-white/5" cx="24" cy="24" fill="transparent" r="20" stroke="currentColor" stroke-width="3"></circle>
+<circle class="text-primary" cx="24" cy="24" fill="transparent" r="20" stroke="currentColor" stroke-dasharray="125" stroke-dashoffset="30" stroke-width="3"></circle>
+</svg>
+<span class="absolute text-[10px] font-bold">75%</span>
+</div>
+<div class="flex-1">
+<p class="text-sm font-bold leading-tight">Design Audit</p>
+<span class="text-[10px] text-[#22C55E] flex items-center gap-0.5">
+<span class="w-1.5 h-1.5 rounded-full bg-[#22C55E] animate-pulse"></span> Ongoing
+                                </span>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative w-12 h-12 flex items-center justify-center">
+<svg class="w-full h-full transform -rotate-90">
+<circle class="text-white/5" cx="24" cy="24" fill="transparent" r="20" stroke="currentColor" stroke-width="3"></circle>
+<circle class="text-error" cx="24" cy="24" fill="transparent" r="20" stroke="currentColor" stroke-dasharray="125" stroke-dashoffset="100" stroke-width="3"></circle>
+</svg>
+<span class="absolute text-[10px] font-bold">20%</span>
+</div>
+<div class="flex-1">
+<p class="text-sm font-bold leading-tight">API Integration</p>
+<span class="text-[10px] text-on-surface-variant">Pending Review</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Communities Small List -->
+<div class="bg-surface-container-low rounded-2xl p-6 border border-white/5">
+<h3 class="text-lg font-bold text-on-surface mb-6">My Communities</h3>
+<div class="space-y-4">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-indigo-500/20 flex items-center justify-center text-indigo-400">
+<span class="material-symbols-outlined text-sm">auto_awesome</span>
+</div>
+<div class="flex-1">
+<p class="text-xs font-bold">AI Design Hub</p>
+<p class="text-[10px] text-on-surface-variant">2.4k Members</p>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-emerald-500/20 flex items-center justify-center text-emerald-400">
+<span class="material-symbols-outlined text-sm">language</span>
+</div>
+<div class="flex-1">
+<p class="text-xs font-bold">Web3 Builders</p>
+<p class="text-[10px] text-on-surface-variant">12k Members</p>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-amber-500/20 flex items-center justify-center text-amber-400">
+<span class="material-symbols-outlined text-sm">brush</span>
+</div>
+<div class="flex-1">
+<p class="text-xs font-bold">Creative Curators</p>
+<p class="text-[10px] text-on-surface-variant">800 Members</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Bottom Nav for Mobile -->
+<nav class="md:hidden fixed bottom-0 left-0 right-0 glass-header border-t border-white/5 px-6 py-3 flex justify-between items-center z-50">
+<a class="flex flex-col items-center gap-1 text-on-surface-variant" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="text-[10px]">Work</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-on-surface-variant" href="#">
+<span class="material-symbols-outlined">description</span>
+<span class="text-[10px]">Notes</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-indigo-400" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="text-[10px]">Profile</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-on-surface-variant" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="text-[10px]">Settings</span>
+</a>
+</nav>
+</body></html>

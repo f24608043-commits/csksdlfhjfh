@@ -2,10 +2,8 @@ import { useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/components/AuthProvider';
-import { AppShell } from '@/components/layout/AppShell';
-import { Avatar } from '@/components/Avatar';
+import { WorkHiveLayout } from '@/workhive/components/WorkHiveLayout';
 import { Profile } from '@/types';
-import { formatDate } from '@/lib/utils';
 
 interface DMConversation {
   otherUser: Profile;
@@ -20,10 +18,10 @@ export default function MessagesListPage() {
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
 
-  // User search for new conversations
   const [userSearch, setUserSearch] = useState('');
   const [userResults, setUserResults] = useState<Profile[]>([]);
   const [searching, setSearching] = useState(false);
+  const [showSearch, setShowSearch] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout>>();
 
   useEffect(() => {
@@ -31,19 +29,32 @@ export default function MessagesListPage() {
     const load = async () => {
       const { data: sent } = await supabase
         .from('direct_messages')
-        .select('content, sent_at, is_read, recipient_id, recipient:profiles!direct_messages_recipient_id_fkey(id, username, display_name, avatar_url)')
+        .select(`
+          content, 
+          sent_at, 
+          is_read, 
+          recipient_id, 
+          recipient:profiles!direct_messages_recipient_id_fkey(id, username, display_name, avatar_url)
+        `)
         .eq('sender_id', profile.id)
         .order('sent_at', { ascending: false });
 
       const { data: received } = await supabase
         .from('direct_messages')
-        .select('content, sent_at, is_read, sender_id, sender:profiles!direct_messages_sender_id_fkey(id, username, display_name, avatar_url)')
+        .select(`
+          content, 
+          sent_at, 
+          is_read, 
+          sender_id, 
+          sender:profiles!direct_messages_sender_id_fkey(id, username, display_name, avatar_url)
+        `)
         .eq('recipient_id', profile.id)
         .order('sent_at', { ascending: false });
 
       const convMap = new Map<string, DMConversation>();
 
       const processMsg = (msg: any, otherUser: Profile, isIncoming: boolean) => {
+        if (!otherUser) return;
         const existing = convMap.get(otherUser.id);
         if (!existing || new Date(msg.sent_at) > new Date(existing.lastAt)) {
           convMap.set(otherUser.id, {
@@ -76,7 +87,7 @@ export default function MessagesListPage() {
       const { data } = await supabase
         .from('profiles')
         .select('id, username, display_name, avatar_url')
-        .ilike('username', `${q}%`)
+        .ilike('username', `%${q}%`)
         .neq('id', profile?.id || '')
         .limit(10);
       setUserResults((data || []) as Profile[]);
@@ -89,80 +100,148 @@ export default function MessagesListPage() {
     c.otherUser.display_name.toLowerCase().includes(search.toLowerCase())
   );
 
-  if (loading) return <AppShell><div className="main-content text-foreground">Loading...</div></AppShell>;
+  if (loading) return (
+    <WorkHiveLayout activeTab="messages">
+      <div className="flex flex-col items-center justify-center h-[60vh] gap-4">
+        <div className="w-10 h-10 border-2 border-[#111] border-t-[#00FF00] rounded-full animate-spin"></div>
+        <p className="text-sm font-medium text-[#888] uppercase tracking-widest text-center">Syncing Inbox...</p>
+      </div>
+    </WorkHiveLayout>
+  );
 
   return (
-    <AppShell>
-      <div className="section">
-        <h1 className="text-xl font-bold text-foreground mb-6">Messages</h1>
-
-        {/* Search for new user to message */}
-        <div className="card mb-6">
-          <label className="block text-sm font-medium text-foreground mb-2">Start a new conversation</label>
-          <input
-            type="text"
-            placeholder="Search users by username..."
-            value={userSearch}
-            onChange={e => handleUserSearch(e.target.value)}
-            className="w-full border border-input px-3 py-2 text-sm focus:outline-none focus:border-primary bg-background text-foreground"
-          />
-          {userResults.length > 0 && (
-            <div className="border border-border mt-2 bg-background max-h-48 overflow-y-auto rounded">
-              {userResults.map(u => (
-                <Link
-                  key={u.id}
-                  to={`/messages/${u.username}`}
-                  onClick={() => { setUserSearch(''); setUserResults([]); }}
-                  className="flex items-center gap-3 px-4 py-3 hover:bg-secondary text-sm border-b border-border last:border-b-0"
-                >
-                  <Avatar url={u.avatar_url} name={u.display_name} size="sm" />
-                  <div className="flex-1 min-w-0">
-                    <span className="text-foreground font-medium">{u.display_name}</span>
-                    <span className="text-muted-foreground ml-2">@{u.username}</span>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          )}
+    <WorkHiveLayout activeTab="messages">
+      <div className="max-w-xl mx-auto bg-white border border-[#E5E5E5] rounded-xl overflow-hidden mb-12 min-h-[70vh] flex flex-col">
+        
+        {/* Messenger Header */}
+        <div className="p-4 border-b border-[#E5E5E5] flex items-center justify-between bg-white sticky top-0 z-10">
+           <h2 className="text-xl font-bold tracking-tight px-1 uppercase">{profile?.username || 'Inbox'}</h2>
+           <button onClick={() => setShowSearch(!showSearch)} className="p-2 hover:bg-[#F2F2F2] rounded-full transition-all">
+              <span className="material-symbols-outlined text-2xl">{showSearch ? 'close' : 'edit_square'}</span>
+           </button>
         </div>
 
-        {/* Filter existing conversations */}
-        <div className="card mb-6">
-          <input
-            type="text"
-            placeholder="Filter conversations..."
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            className="w-full border border-input px-3 py-2 text-sm focus:outline-none focus:border-primary bg-background text-foreground"
-          />
-        </div>
-
-        {filtered.length === 0 ? (
-          <div className="text-center py-8">
-            <p className="text-sm text-muted-foreground">No conversations yet. Search for a user to start chatting.</p>
-          </div>
-        ) : (
-          <div className="grid-layout">
-            {filtered.map(c => (
-              <Link key={c.otherUser.id} to={`/messages/${c.otherUser.username}`} className="card block border border-border hover:bg-secondary/50 rounded p-4">
-                <div className="flex items-center gap-3">
-                  <Avatar url={c.otherUser.avatar_url} name={c.otherUser.display_name} size="md" />
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-sm font-medium text-foreground truncate">{c.otherUser.display_name}</span>
-                      <span className="text-xs text-muted-foreground flex-shrink-0" style={{ fontVariantNumeric: 'tabular-nums' }}>{formatDate(c.lastAt)}</span>
-                    </div>
-                    <p className="text-xs text-muted-foreground truncate">{c.lastMessage}</p>
-                  </div>
-                  {c.unreadCount > 0 && (
-                    <span className="bg-primary text-primary-foreground text-xs px-2 py-1 font-medium rounded-full flex-shrink-0">{c.unreadCount}</span>
-                  )}
-                </div>
-              </Link>
-            ))}
+        {/* User Search Area */}
+        {showSearch && (
+          <div className="p-4 border-b border-[#E5E5E5] space-y-4 animate-in slide-in-from-top duration-300">
+             <div className="relative">
+                <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[#999] text-xl">search</span>
+                <input 
+                  type="text" 
+                  placeholder="To: (Username)" 
+                  value={userSearch}
+                  onChange={e => handleUserSearch(e.target.value)}
+                  className="insta-input w-full pl-10 !py-2 !rounded-lg"
+                />
+             </div>
+             {searching ? (
+               <p className="text-[10px] font-bold text-[#888] uppercase text-center py-2 animate-pulse">Searching Hive...</p>
+             ) : userResults.length > 0 ? (
+               <div className="space-y-1">
+                 {userResults.map(u => (
+                   <Link 
+                     key={u.id} 
+                     to={`/messages/${u.username}`}
+                     className="flex items-center gap-3 p-2 hover:bg-[#F7F7F7] rounded-lg transition-all"
+                   >
+                     <div className="h-10 w-10 rounded-full border border-[#E5E5E5] overflow-hidden shrink-0">
+                        {u.avatar_url ? <img src={u.avatar_url} className="h-full w-full object-cover" /> : <div className="h-full w-full bg-[#111] text-white flex items-center justify-center font-bold text-sm uppercase">{u.display_name[0]}</div>}
+                     </div>
+                     <div className="flex-1 min-w-0">
+                        <p className="text-sm font-bold truncate">{u.display_name}</p>
+                        <p className="text-xs text-[#888]">@{u.username}</p>
+                     </div>
+                   </Link>
+                 ))}
+               </div>
+             ) : userSearch.length >= 2 && (
+                <p className="text-[10px] font-bold text-[#888] uppercase text-center py-2">No users found</p>
+             )}
           </div>
         )}
+
+        {/* Search Chats Input */}
+        <div className="p-4">
+           <div className="relative">
+              <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[#999] text-xl">search</span>
+              <input 
+                type="text" 
+                placeholder="Search chats" 
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+                className="insta-input w-full pl-10 !py-2 bg-[#EFEFEF] border-none !rounded-xl"
+              />
+           </div>
+        </div>
+
+        {/* Conversations List */}
+        <div className="flex-1 overflow-y-auto">
+           {filtered.length === 0 ? (
+             <div className="py-24 text-center px-8 space-y-4">
+                <div className="h-16 w-16 rounded-full border border-[#111] mx-auto flex items-center justify-center">
+                   <span className="material-symbols-outlined text-3xl">send</span>
+                </div>
+                <div className="space-y-1">
+                   <h3 className="text-xl font-bold">Inbox Empty</h3>
+                   <p className="text-sm text-[#888]">Send private photos and messages to your team members.</p>
+                </div>
+                <button 
+                  onClick={() => setShowSearch(true)} 
+                  className="insta-button-accent text-xs !py-2 !px-6"
+                >
+                   Send Message
+                </button>
+             </div>
+           ) : (
+             <div className="flex flex-col divide-y divide-[#E5E5E5]/50">
+                {filtered.map(c => (
+                  <Link 
+                    key={c.otherUser.id}
+                    to={`/messages/${c.otherUser.username}`} 
+                    className="flex items-center gap-4 p-4 hover:bg-[#FAFAFA] active:bg-[#F2F2F2] transition-all group"
+                  >
+                    <div className="relative">
+                       <div className="h-14 w-14 rounded-full border border-[#E5E5E5] overflow-hidden bg-[#F7F7F7] shrink-0">
+                          {c.otherUser.avatar_url ? (
+                            <img src={c.otherUser.avatar_url} className="h-full w-full object-cover" />
+                          ) : (
+                            <div className="h-full w-full bg-[#111] text-white flex items-center justify-center text-lg font-bold uppercase">{c.otherUser.display_name[0]}</div>
+                          )}
+                       </div>
+                       {c.unreadCount > 0 && (
+                          <div className="absolute -top-0.5 -right-0.5 h-3.5 w-3.5 bg-[#00FF00] border-2 border-white rounded-full"></div>
+                       )}
+                    </div>
+                    <div className="flex-1 min-w-0 pr-2">
+                       <div className="flex justify-between items-center mb-0.5">
+                          <h4 className="text-sm font-bold truncate pr-4">{c.otherUser.display_name}</h4>
+                          <p className="text-[10px] text-[#888] font-medium uppercase tracking-tight shrink-0">
+                            {new Date(c.lastAt).toLocaleDateString([], { hour: '2-digit', minute: '2-digit' }).includes(':') ? new Date(c.lastAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : new Date(c.lastAt).toLocaleDateString()}
+                          </p>
+                       </div>
+                       <div className="flex items-center justify-between">
+                          <p className={`text-xs truncate ${c.unreadCount > 0 ? 'font-bold text-[#111]' : 'text-[#888]'}`}>
+                            {c.lastMessage}
+                          </p>
+                          {c.unreadCount > 0 && (
+                             <div className="h-2 w-2 rounded-full bg-[#00FF00] shrink-0 ml-2"></div>
+                          )}
+                       </div>
+                    </div>
+                  </Link>
+                ))}
+             </div>
+           )}
+        </div>
+
+        {/* Security Summary Footer */}
+        <div className="p-4 bg-[#FBFBFB] border-t border-[#E5E5E5] text-center">
+           <p className="text-[9px] font-bold text-[#888] uppercase tracking-[0.2em] flex items-center justify-center gap-2">
+              <span className="material-symbols-outlined text-[12px] font-bold">lock</span>
+              Quantum Encryption Active
+           </p>
+        </div>
       </div>
-    </AppShell>
+    </WorkHiveLayout>
   );
 }

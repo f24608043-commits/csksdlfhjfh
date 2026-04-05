@@ -1,20 +1,18 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/components/AuthProvider';
-import { AppShell } from '@/components/layout/AppShell';
-import { Avatar } from '@/components/Avatar';
+import { WorkHiveLayout } from '@/workhive/components/WorkHiveLayout';
 import { CommunityMessage, Community, CommunityMember } from '@/types';
-import { formatDate } from '@/lib/utils';
 
 function getDateLabel(dateStr: string): string {
   const d = new Date(dateStr);
   const today = new Date();
   const yesterday = new Date(today);
   yesterday.setDate(yesterday.getDate() - 1);
-  if (d.toDateString() === today.toDateString()) return 'Today';
-  if (d.toDateString() === yesterday.toDateString()) return 'Yesterday';
-  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  if (d.toDateString() === today.toDateString()) return 'TODAY';
+  if (d.toDateString() === yesterday.toDateString()) return 'YESTERDAY';
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase();
 }
 
 export default function CommunityChatPage() {
@@ -64,7 +62,7 @@ export default function CommunityChatPage() {
       setMessages(msgs.reverse());
       setHasMore(msgs.length === 50);
       setLoading(false);
-      setTimeout(() => bottomRef.current?.scrollIntoView(), 50);
+      setTimeout(() => bottomRef.current?.scrollIntoView({ behavior: 'smooth' }), 100);
     };
     init();
   }, [loadCommunity, loadMessages]);
@@ -82,7 +80,7 @@ export default function CommunityChatPage() {
             .single();
           if (data) {
             setMessages(prev => [...prev, data as CommunityMessage]);
-            setTimeout(() => bottomRef.current?.scrollIntoView(), 50);
+            setTimeout(() => bottomRef.current?.scrollIntoView({ behavior: 'smooth' }), 100);
           }
         })
       .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'community_messages', filter: `community_id=eq.${community.id}` },
@@ -143,115 +141,181 @@ export default function CommunityChatPage() {
     setMessages(prev => [...older.reverse(), ...prev]);
   };
 
-  if (loading) return <AppShell><div className="p-8 text-foreground">Loading...</div></AppShell>;
-  if (!community || !membership) return <AppShell><div className="p-8 text-foreground">Not a member of this community.</div></AppShell>;
+  if (loading) return (
+    <WorkHiveLayout activeTab="dashboard">
+      <div className="flex items-center justify-center h-[60vh] font-['Archivo_Black'] text-4xl uppercase">
+        LOADING CHAT...
+      </div>
+    </WorkHiveLayout>
+  );
 
-  const isAdminOrOwner = membership.role === 'owner' || membership.role === 'admin';
+  if (!community || !membership) return (
+    <WorkHiveLayout activeTab="dashboard">
+       <div className="py-20 text-center space-y-8 bg-white border-[4px] border-black p-12 shadow-[12px_12px_0px_0px_rgba(0,0,0,1)] max-w-2xl mx-auto">
+           <span className="material-symbols-outlined text-8xl text-[#FF0000] font-black">lock</span>
+           <h2 className="text-4xl font-black text-black font-['Archivo_Black'] uppercase">ACCESS DENIED</h2>
+           <p className="text-black font-black font-['Space_Mono'] uppercase tracking-widest">You are not a member of this community.</p>
+           <Link to={`/c/${slug}`} className="inline-block mt-8 bg-black text-white font-black uppercase tracking-[0.4em] px-12 py-6 shadow-[8px_8px_0px_0px_rgba(0,0,255,1)] hover:bg-[#0000FF] transition-all font-['Archivo_Black'] active:translate-y-1">BACK TO HOME</Link>
+       </div>
+    </WorkHiveLayout>
+  );
 
-  // Group messages by date
-  let lastDate = '';
+  let curDateLabel = '';
 
   return (
-    <AppShell>
-      <div className="flex flex-col h-full">
-        <div className="border-b border-border px-4 py-3 flex items-center gap-3 bg-background">
-          <Avatar url={community.avatar_url} name={community.name} size="sm" />
-          <div>
-            <h1 className="text-sm font-bold text-foreground">{community.name}</h1>
-            <p className="text-xs text-muted-foreground">{memberCount} members</p>
-          </div>
+    <WorkHiveLayout activeTab="dashboard">
+      <div className="flex flex-col h-[calc(100vh-12rem)] max-w-6xl mx-auto border-[4px] border-black bg-white shadow-[20px_20px_0px_0px_rgba(0,0,0,1)] overflow-hidden relative">
+        {/* Chat Header */}
+        <div className="px-10 py-6 flex items-center justify-between border-b-[4px] border-black bg-white relative z-10">
+           <div className="flex items-center gap-6">
+              <div className="h-14 w-14 border-[3px] border-black bg-[#00FF00] flex items-center justify-center shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+                 {community.avatar_url ? <img src={community.avatar_url} className="h-full w-full object-cover" /> : <div className="text-black font-black text-2xl font-['Archivo_Black'] uppercase">{community.name[0]}</div>}
+              </div>
+              <div className="space-y-1">
+                 <h2 className="text-2xl font-black text-black uppercase font-['Archivo_Black'] leading-none">{community.name}</h2>
+                 <p className="text-[12px] text-black font-black uppercase tracking-widest font-['Space_Mono'] flex items-center gap-3">
+                    <span className="h-4 w-4 bg-[#00FF00] border-[2px] border-black rounded-full"></span>
+                    {memberCount} MEMBERS ONLINE
+                 </p>
+              </div>
+           </div>
+           <Link to={`/c/${slug}`} className="h-14 w-14 border-[3px] border-black bg-white flex items-center justify-center text-black hover:bg-yellow-50 transition-all shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:translate-y-1">
+              <span className="material-symbols-outlined text-2xl font-black">dashboard</span>
+           </Link>
         </div>
-        <div className="flex-1 overflow-y-auto px-4 py-4">
-          {hasMore && (
-            <button onClick={loadOlder} className="text-xs text-primary hover:underline mb-4 block">
-              Load older messages
-            </button>
-          )}
-          {messages.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No messages yet.</p>
-          ) : (
-            messages.map((m, idx) => {
-              const isOwn = m.sender_id === profile?.id;
-              const dateLabel = getDateLabel(m.sent_at);
-              const showDateDivider = dateLabel !== lastDate;
-              lastDate = dateLabel;
 
-              // Consecutive messages from same sender: hide avatar/name
-              const prevMsg = idx > 0 ? messages[idx - 1] : null;
-              const sameSenderSequence = prevMsg && prevMsg.sender_id === m.sender_id && getDateLabel(prevMsg.sent_at) === dateLabel;
+        {/* Messages Stage */}
+        <div className="flex-1 overflow-y-auto px-10 py-12 space-y-12 scroll-smooth bg-[#F0F0F0] custom-scrollbar">
+           {hasMore && (
+             <button onClick={loadOlder} className="w-full py-6 border-[3px] border-black bg-white text-[12px] font-black uppercase tracking-[0.4em] text-black hover:bg-yellow-50 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] transition-all active:translate-y-1 font-['Archivo_Black'] mb-10">Retrieve Older Messages</button>
+           )}
+           
+           {messages.length === 0 ? (
+             <div className="py-40 text-center flex flex-col items-center gap-8 border-[4px] border-black border-dashed mx-20 opacity-20">
+                <span className="material-symbols-outlined text-9xl text-black font-black">forum</span>
+                <p className="text-2xl text-black uppercase tracking-[0.3em] font-black font-['Archivo_Black']">NO MESSAGES IN THIS SECTOR</p>
+             </div>
+           ) : (
+             messages.map((m, idx) => {
+               const isOwn = m.sender_id === profile?.id;
+               const dateLabel = getDateLabel(m.sent_at);
+               const showDivider = dateLabel !== curDateLabel;
+               curDateLabel = dateLabel;
 
-              return (
-                <div key={m.id}>
-                  {showDateDivider && (
-                    <div className="text-center my-4">
-                      <span className="text-xs text-muted-foreground bg-secondary px-3 py-1">{dateLabel}</span>
-                    </div>
-                  )}
-                  <div className={`flex mb-1 ${isOwn ? 'justify-end' : 'justify-start'}`}>
-                    <div className={`max-w-md ${isOwn ? 'text-right' : ''}`}>
-                      {!isOwn && !sameSenderSequence && (
-                        <div className="flex items-center gap-2 mb-0.5">
-                          <Avatar url={m.sender?.avatar_url} name={m.sender?.display_name || '?'} size="sm" />
-                          <span className="text-xs font-medium text-foreground">{m.sender?.display_name || 'Unknown'}</span>
+               const prevMsg = idx > 0 ? messages[idx - 1] : null;
+               const isContinuous = prevMsg && prevMsg.sender_id === m.sender_id && getDateLabel(prevMsg.sent_at) === dateLabel;
+
+               return (
+                 <div key={m.id} className="space-y-4">
+                   {showDivider && (
+                     <div className="flex items-center gap-8 py-8">
+                        <div className="flex-1 h-1 bg-black"></div>
+                        <span className="text-[12px] font-black tracking-[0.4em] text-black uppercase font-['Archivo_Black']">{dateLabel}</span>
+                        <div className="flex-1 h-1 bg-black"></div>
+                     </div>
+                   )}
+                   
+                   <div className={`flex items-start gap-6 ${isOwn ? 'flex-row-reverse' : 'flex-row'}`}>
+                      {!isContinuous ? (
+                        <div className="h-12 w-12 border-[3px] border-black bg-[#FFFF00] flex items-center justify-center shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] shrink-0 mt-1">
+                           {m.sender?.avatar_url ? <img src={m.sender.avatar_url} className="h-full w-full object-cover" /> : <div className="text-black font-black text-xl font-['Archivo_Black'] uppercase">{m.sender?.display_name[0]}</div>}
                         </div>
+                      ) : (
+                        <div className="w-12 shrink-0" />
                       )}
-                      {m.reply_to && (
-                        <div className="text-xs text-muted-foreground border-l-2 border-muted pl-2 mb-1 italic">
-                          Replying to a message
-                        </div>
-                      )}
-                      <div className={`inline-block px-3 py-2 text-sm ${isOwn ? 'bg-primary text-primary-foreground' : 'bg-secondary text-foreground'}`}>
-                        {m.message_type === 'image' && m.media_url && (
-                          <img src={m.media_url} alt="attachment" className="max-w-xs mb-1" />
-                        )}
-                        {m.message_type === 'file' && m.media_url && (
-                          <a href={m.media_url} target="_blank" rel="noopener noreferrer" className="underline">{m.content || 'File'}</a>
-                        )}
-                        {m.message_type === 'text' && m.content}
+
+                      <div className={`max-w-[70%] space-y-2 ${isOwn ? 'items-end text-right' : 'items-start text-left'}`}>
+                         {!isContinuous && (
+                           <div className="flex items-center gap-4 px-2">
+                              <span className="text-[12px] font-black text-black uppercase tracking-widest font-['Archivo_Black']">{m.sender?.display_name || 'USER'}</span>
+                              <span className="text-[10px] font-black text-black/30 uppercase font-['Space_Mono']">{new Date(m.sent_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                           </div>
+                         )}
+
+                         {m.reply_to && (
+                           <div className="bg-white border-[2px] border-black px-4 py-2 text-[10px] text-black/50 font-black uppercase tracking-widest mb-1 italic max-w-xs truncate font-['Space_Mono']">
+                              Replying to message...
+                           </div>
+                         )}
+
+                         <div className={`p-6 border-[4px] border-black font-black uppercase font-['Space_Mono'] text-base transition-all shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] relative group ${isOwn ? 'bg-black text-white shadow-[8px_8px_0px_0px_rgba(0,0,255,1)]' : 'bg-white text-black'}`}>
+                            {m.message_type === 'image' && m.media_url && (
+                              <img src={m.media_url} alt="user data" className="max-w-xs border-[4px] border-black mb-4 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]" />
+                            )}
+                            {m.message_type === 'file' && m.media_url && (
+                              <a href={m.media_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 p-4 border-[3px] border-black bg-[#FFFF00] text-black text-[12px] font-black uppercase tracking-widest mb-4 hover:bg-black hover:text-white transition-all shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+                                 <span className="material-symbols-outlined text-xl font-black">download</span>
+                                 {m.content || 'Download File'}
+                              </a>
+                            )}
+                            <p className="leading-relaxed">{m.content}</p>
+                            
+                            {/* Message Actions */}
+                            <div className={`absolute -top-4 ${isOwn ? 'right-full mr-4' : 'left-full ml-4'} opacity-0 group-hover:opacity-100 flex gap-2 transition-all`}>
+                               <button onClick={() => setReplyTo(m)} className="h-10 w-10 border-[2px] border-black bg-white flex items-center justify-center text-black hover:bg-[#0000FF] hover:text-white shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] transition-all active:translate-y-1"><span className="material-symbols-outlined text-sm font-black">reply</span></button>
+                               {(isOwn || (membership.role === 'owner' || membership.role === 'admin')) && (
+                                 <button onClick={() => handleDelete(m.id)} className="h-10 w-10 border-[2px] border-black bg-white flex items-center justify-center text-black hover:bg-[#FF0000] hover:text-white shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] transition-all active:translate-y-1"><span className="material-symbols-outlined text-sm font-black">delete</span></button>
+                               )}
+                            </div>
+                         </div>
                       </div>
-                      <div className="mt-0.5 flex gap-2 text-xs justify-end">
-                        <span className="text-muted-foreground" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                          {new Date(m.sent_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true })}
-                        </span>
-                        <button onClick={() => setReplyTo(m)} className="text-muted-foreground hover:text-foreground">Reply</button>
-                        {(isOwn || isAdminOrOwner) && (
-                          <button onClick={() => handleDelete(m.id)} className="text-destructive/60 hover:text-destructive">Delete</button>
-                        )}
-                      </div>
-                    </div>
-                  </div>
+                   </div>
+                 </div>
+               );
+             })
+           )}
+           <div ref={bottomRef} className="h-8" />
+        </div>
+
+        {/* Input Terminal */}
+        <div className="p-10 bg-white border-t-[4px] border-black relative z-20">
+           {replyTo && (
+             <div className="flex items-center justify-between p-4 border-[3px] border-black bg-[#FFFF00] mb-6 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+                <div className="flex items-center gap-4">
+                   <span className="material-symbols-outlined text-xl text-black font-black">reply</span>
+                   <p className="text-[12px] font-black text-black uppercase tracking-widest font-['Archivo_Black']">Replying to: {replyTo.sender?.display_name}</p>
                 </div>
-              );
-            })
-          )}
-          <div ref={bottomRef} />
-        </div>
-        <div className="border-t border-border px-4 py-3 bg-background">
-          {replyTo && (
-            <div className="text-xs text-muted-foreground mb-2 flex items-center gap-2">
-              Replying to {replyTo.sender?.display_name || 'a message'}
-              <button onClick={() => setReplyTo(null)} className="text-destructive">Cancel</button>
-            </div>
-          )}
-          <div className="flex gap-2">
-            <label className="text-sm text-primary hover:underline cursor-pointer self-center px-2">
-              Attach
-              <input type="file" onChange={handleFileUpload} className="hidden" />
-            </label>
-            <textarea
-              value={content}
-              onChange={e => setContent(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder="Type a message..."
-              rows={1}
-              className="flex-1 border border-input px-3 py-2 text-sm focus:outline-none focus:border-primary resize-none bg-background text-foreground"
-            />
-            <button onClick={handleSend} disabled={sending || !content.trim()} className="bg-primary text-primary-foreground px-4 py-2 text-sm font-medium hover:opacity-90 disabled:opacity-50">
-              Send
-            </button>
-          </div>
+                <button onClick={() => setReplyTo(null)} className="h-8 w-8 border-[2px] border-black bg-white flex items-center justify-center text-black hover:bg-[#FF0000] hover:text-white transition-all"><span className="material-symbols-outlined text-[12px] font-black">close</span></button>
+             </div>
+           )}
+           
+           <div className="flex items-end gap-8 max-w-5xl mx-auto">
+              <label className="h-20 w-20 border-[4px] border-black bg-white flex items-center justify-center text-black hover:bg-yellow-50 transition-all shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] cursor-pointer active:translate-y-1">
+                 <input type="file" onChange={handleFileUpload} className="hidden" />
+                 <span className="material-symbols-outlined text-3xl font-black">add</span>
+              </label>
+              
+              <div className="flex-1 relative group">
+                 <textarea
+                   value={content}
+                   onChange={e => setContent(e.target.value)}
+                   onKeyDown={handleKeyDown}
+                   placeholder="TYPE YOUR MESSAGE..."
+                   rows={1}
+                   className="w-full border-[4px] border-black bg-white p-6 pr-24 text-base font-black uppercase focus:outline-none focus:bg-yellow-50 transition-all font-['Space_Mono'] shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] min-h-[80px] resize-none"
+                 />
+                 <button 
+                   onClick={handleSend} 
+                   disabled={sending || !content.trim()} 
+                   className="absolute right-4 bottom-4 h-12 w-12 bg-black text-white border-[2px] border-black flex items-center justify-center shadow-[4px_4px_0px_0px_rgba(0,255,0,1)] hover:bg-[#00CC00] active:translate-y-1 disabled:opacity-50 transition-all"
+                 >
+                   <span className="material-symbols-outlined text-2xl font-black">send</span>
+                 </button>
+              </div>
+           </div>
+           <div className="mt-8 flex items-center justify-center gap-10 opacity-30 font-['Space_Mono'] font-bold text-[10px] tracking-[0.3em] uppercase">
+              <div className="flex items-center gap-3">
+                 <span className="h-3 w-3 bg-black border-[1px] border-black"></span>
+                 <span>SECURED CONNECTION</span>
+              </div>
+              <div className="flex items-center gap-3">
+                 <span className="h-3 w-3 bg-black border-[1px] border-black"></span>
+                 <span>GLOBAL SYNC</span>
+              </div>
+           </div>
         </div>
       </div>
-    </AppShell>
+    </WorkHiveLayout>
   );
 }
+

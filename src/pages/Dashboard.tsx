@@ -2,10 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/components/AuthProvider';
-import { AppShell } from '@/components/layout/AppShell';
-import { Avatar } from '@/components/Avatar';
+import { WorkHiveLayout } from '@/workhive/components/WorkHiveLayout';
 import { Community, Task, UserNote } from '@/types';
-import { formatDate } from '@/lib/utils';
 
 export default function DashboardPage() {
   const { profile } = useAuth();
@@ -20,9 +18,9 @@ export default function DashboardPage() {
     const load = async () => {
       const [memRes, taskRes, dmRes, notesRes] = await Promise.all([
         supabase.from('community_members').select('role, communities(id, name, slug, description, avatar_url)').eq('user_id', profile.id),
-        supabase.from('tasks').select('id, title, status, priority, progress, deadline, created_at, community_id, assigned_to, assigned_by, description, updated_at, communities(name)').eq('assigned_to', profile.id).order('deadline', { ascending: true, nullsFirst: false }).limit(100),
+        supabase.from('tasks').select('*, communities(name)').eq('assigned_to', profile.id).order('deadline', { ascending: true, nullsFirst: false }).limit(10),
         supabase.from('direct_messages').select('id', { count: 'exact', head: true }).eq('recipient_id', profile.id).eq('is_read', false),
-        supabase.from('user_notes').select('id, title, priority, progress, status, updated_at, body, user_id, linked_task_id, created_at').eq('status', 'active').order('updated_at', { ascending: false }).limit(3),
+        supabase.from('user_notes').select('*').eq('status', 'active').order('updated_at', { ascending: false }).limit(5),
       ]);
 
       if (memRes.data) setCommunities(memRes.data.map((d: any) => ({ ...d.communities, role: d.role })));
@@ -34,158 +32,130 @@ export default function DashboardPage() {
     load();
   }, [profile]);
 
-  if (loading) return <AppShell><div className="main-content text-foreground">Loading...</div></AppShell>;
+  if (loading) return (
+    <WorkHiveLayout activeTab="dashboard">
+      <div className="flex flex-col items-center justify-center h-[60vh] gap-4">
+        <div className="w-10 h-10 border-2 border-[#111] border-t-[#00FF00] rounded-full animate-spin"></div>
+        <p className="text-sm font-medium text-[#888] uppercase tracking-widest">Synergizing...</p>
+      </div>
+    </WorkHiveLayout>
+  );
 
-  const now = new Date();
-  const priorityDot: Record<string, string> = { low: 'bg-muted-foreground', medium: 'bg-primary', high: 'bg-orange-500' };
+  const pendingTasks = tasks.filter(t => t.status !== 'done');
 
   return (
-    <AppShell>
-      <div className="section">
-        <h1 className="text-xl font-bold text-foreground mb-6">Dashboard</h1>
-
-        {unreadDMs > 0 && (
-          <div className="card mb-6">
-            <Link to="/messages" className="text-primary hover:underline text-sm">
-              You have {unreadDMs} unread message{unreadDMs !== 1 ? 's' : ''}
-            </Link>
-          </div>
-        )}
-
-        <div className="section">
-          <h2 className="section-title text-sm font-semibold text-muted-foreground uppercase tracking-wide">Your Communities</h2>
-          {communities.length === 0 ? (
-            <div className="text-center py-8">
-              <p className="text-sm text-muted-foreground mb-2">
-                You haven't joined any communities yet.
-              </p>
-              <Link to="/explore" className="text-primary hover:underline text-sm">Browse communities in Explore.</Link>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {communities.map(c => (
-                <div key={c.id} className="card">
-                  <div className="flex items-center gap-3 mb-3">
-                    <Avatar url={c.avatar_url} name={c.name} size="sm" />
-                    <div className="flex-1 min-w-0">
-                      <Link to={`/c/${c.slug}`} className="text-sm font-medium text-foreground hover:underline block truncate">{c.name}</Link>
-                      <span className="text-xs text-muted-foreground">{c.role}</span>
-                    </div>
-                  </div>
-                  <p className="text-xs text-muted-foreground mb-3 line-clamp-2 text-container">{c.description}</p>
-                  <Link to={`/c/${c.slug}`} className="text-xs text-primary hover:underline">Go to community</Link>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* My Notes widget - Lazy loaded */}
-        <div className="section">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="section-title text-sm font-semibold text-muted-foreground uppercase tracking-wide">My Notes</h2>
-            <Link to="/profile" className="text-xs text-primary hover:underline">View all →</Link>
-          </div>
-          {recentNotes.length === 0 ? (
-            <div className="text-center py-4">
-              <p className="text-sm text-muted-foreground">No active notes.</p>
-            </div>
-          ) : (
-            <div className="notes-panel space-y-3">
-              {recentNotes.slice(0, 3).map(note => (
-                <div key={note.id} className="card flex items-center gap-3">
-                  <div className={`w-2 h-2 shrink-0 rounded-full ${priorityDot[note.priority]}`} />
-                  <div className="flex-1 min-w-0">
-                    <span className="text-sm font-medium text-foreground block truncate">{note.title}</span>
-                    {note.progress > 0 && (
-                      <div className="w-full bg-secondary h-1.5 mt-2">
-                        <div className="h-full bg-primary" style={{ width: `${note.progress}%` }} />
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ))}
-              {recentNotes.length > 3 && (
-                <Link to="/profile" className="text-xs text-primary hover:underline text-center block">
-                  View {recentNotes.length - 3} more notes →
-                </Link>
-              )}
-            </div>
-          )}
-        </div>
-
-        <div className="section">
-          <h2 className="section-title text-sm font-semibold text-muted-foreground uppercase tracking-wide">My Tasks</h2>
-          {tasks.length === 0 ? (
-            <div className="text-center py-4">
-              <p className="text-sm text-muted-foreground">No tasks assigned to you yet.</p>
-            </div>
-          ) : (
-            <div className="card overflow-hidden">
-              {/* Desktop table view */}
-              <div className="hidden lg:block">
-                <div className="grid grid-cols-5 gap-2 px-4 py-2 text-xs font-semibold text-muted-foreground uppercase border-b border-border bg-secondary">
-                  <span>Task</span>
-                  <span>Community</span>
-                  <span>Priority</span>
-                  <span>Status</span>
-                  <span>Deadline</span>
-                </div>
-                {tasks.slice(0, 5).map(t => {
-                  const isOverdue = t.deadline && new Date(t.deadline) < now && t.status !== 'done';
-                  return (
-                    <div key={t.id} className={`grid grid-cols-5 gap-2 px-4 py-2 text-sm border-b border-border last:border-b-0 ${isOverdue ? 'border-l-2 border-l-destructive' : ''}`}>
-                      <span className="text-foreground font-medium truncate">{t.title}</span>
-                      <span className="text-muted-foreground truncate">{t.community_name}</span>
-                      <span className={`text-xs ${t.priority === 'urgent' ? 'text-destructive' : t.priority === 'high' ? 'text-orange-600' : t.priority === 'medium' ? 'text-primary' : 'text-muted-foreground'}`}>{t.priority}</span>
-                      <span className="text-xs text-muted-foreground">{t.status.replace('_', ' ')}</span>
-                      <span className={`text-xs ${isOverdue ? 'text-destructive font-medium' : 'text-muted-foreground'}`} style={{ fontVariantNumeric: 'tabular-nums' }}>
-                        {t.deadline ? formatDate(t.deadline) : '—'}
-                      </span>
-                    </div>
-                  );
-                })}
-                {tasks.length > 5 && (
-                  <div className="px-4 py-2 text-xs text-muted-foreground text-center">
-                    {tasks.length - 5} more tasks...
-                  </div>
-                )}
+    <WorkHiveLayout activeTab="dashboard">
+      <div className="max-w-xl mx-auto space-y-10 pb-12">
+        
+        {/* Stories/Communities Strip */}
+        <section className="bg-white border border-[#E5E5E5] rounded-xl p-4 overflow-x-auto no-scrollbar flex gap-4 md:gap-6">
+           <Link to="/explore" className="flex flex-col items-center gap-2 shrink-0">
+              <div className="h-16 w-16 rounded-full border-2 border-[#00FF00] p-1 bg-white">
+                 <div className="h-full w-full rounded-full bg-[#111] flex items-center justify-center text-white">
+                    <span className="material-symbols-outlined text-2xl">add</span>
+                 </div>
               </div>
+              <span className="text-[10px] font-bold text-[#111] truncate w-16 text-center">JOIN</span>
+           </Link>
+           {communities.map(c => (
+             <Link key={c.id} to={`/c/${c.slug}`} className="flex flex-col items-center gap-2 shrink-0 group">
+                <div className="h-16 w-16 rounded-full border-2 border-transparent group-hover:border-[#00FF00] p-1 transition-all">
+                   {c.avatar_url ? (
+                     <img src={c.avatar_url} className="h-full w-full rounded-full object-cover" />
+                   ) : (
+                     <div className="h-full w-full rounded-full bg-[#EFEFEF] flex items-center justify-center text-[#111] font-bold text-xl">{c.name[0]}</div>
+                   )}
+                </div>
+                <span className="text-[10px] font-medium text-[#111] truncate w-16 text-center uppercase tracking-tighter">{c.name}</span>
+             </Link>
+           ))}
+        </section>
 
-              {/* Mobile card view */}
-              <div className="lg:hidden space-y-2 p-4">
-                {tasks.slice(0, 3).map(t => {
-                  const isOverdue = t.deadline && new Date(t.deadline) < now && t.status !== 'done';
-                  return (
-                    <div key={t.id} className={`card ${isOverdue ? 'border-l-2 border-l-destructive' : ''}`}>
-                      <div className="flex items-start justify-between mb-2">
-                        <span className="text-foreground font-medium text-sm flex-1 mr-2">{t.title}</span>
-                        <span className={`text-xs px-2 py-1 rounded ${t.priority === 'urgent' ? 'bg-destructive text-white' : t.priority === 'high' ? 'bg-orange-100 text-orange-800' : t.priority === 'medium' ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'}`}>
-                          {t.priority}
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
-                        <span>{t.community_name}</span>
-                        <span>{t.status.replace('_', ' ')}</span>
-                      </div>
-                      {t.deadline && (
-                        <div className={`text-xs ${isOverdue ? 'text-destructive font-medium' : 'text-muted-foreground'}`} style={{ fontVariantNumeric: 'tabular-nums' }}>
-                          Due: {formatDate(t.deadline)}
+        {/* Quick View Stats - Instagram Style */}
+        <section className="flex items-center justify-between px-2">
+           <div className="flex items-center gap-6">
+              <div className="text-center">
+                 <p className="text-xl font-bold leading-none">{pendingTasks.length}</p>
+                 <p className="text-[10px] font-medium text-[#888] uppercase tracking-wider">Pending</p>
+              </div>
+              <div className="text-center">
+                 <p className="text-xl font-bold leading-none">{unreadDMs}</p>
+                 <p className="text-[10px] font-medium text-[#888] uppercase tracking-wider">Inbox</p>
+              </div>
+              <div className="text-center">
+                 <p className="text-xl font-bold leading-none">{communities.length}</p>
+                 <p className="text-[10px] font-medium text-[#888] uppercase tracking-wider">Sectors</p>
+              </div>
+           </div>
+           <Link to="/profile" className="insta-button-primary text-xs !px-4">Control Hub</Link>
+        </section>
+
+        {/* Task Feed */}
+        <section className="space-y-6">
+           <div className="flex items-center justify-between px-2">
+              <h3 className="text-lg font-bold">Priority Objectives</h3>
+              <Link to="/explore" className="text-xs font-bold text-[#00FF00] hover:underline">View All</Link>
+           </div>
+           
+           <div className="space-y-4">
+              {pendingTasks.length === 0 ? (
+                <div className="bg-white border border-[#E5E5E5] rounded-xl p-12 text-center space-y-4">
+                   <div className="h-16 w-16 bg-[#F7F7F7] rounded-full mx-auto flex items-center justify-center">
+                      <span className="material-symbols-outlined text-[#888] text-3xl">task_alt</span>
+                   </div>
+                   <p className="text-sm font-medium text-[#888]">ALL CLEAR FOR NOW</p>
+                </div>
+              ) : (
+                pendingTasks.slice(0, 5).map(task => (
+                  <div key={task.id} className="bg-white border border-[#E5E5E5] rounded-xl overflow-hidden group hover:border-[#111] transition-all">
+                     <div className="p-4 flex items-start justify-between border-b border-[#F7F7F7]">
+                        <div className="flex items-center gap-3">
+                           <div className="h-8 w-8 rounded-lg bg-[#111] flex items-center justify-center text-white text-[10px] font-bold">{task.community_name[0]}</div>
+                           <div>
+                              <p className="text-[10px] font-bold text-[#111] uppercase tracking-tight">{task.community_name}</p>
+                              <p className="text-[9px] font-medium text-[#888]">{new Date(task.created_at).toLocaleDateString()}</p>
+                           </div>
                         </div>
-                      )}
-                    </div>
-                  );
-                })}
-                {tasks.length > 3 && (
-                  <div className="text-xs text-muted-foreground text-center">
-                    {tasks.length - 3} more tasks...
+                        <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full border ${task.priority === 'urgent' ? 'bg-red-50 border-red-200 text-red-600' : 'bg-green-50 border-green-200 text-green-600'}`}>
+                           {task.priority.toUpperCase()}
+                        </span>
+                     </div>
+                     <div className="p-5 space-y-3">
+                        <h4 className="text-base font-bold text-[#111] leading-tight">{task.title}</h4>
+                        <p className="text-xs text-[#666] line-clamp-2">{task.description}</p>
+                     </div>
+                     <div className="px-5 pb-5 flex items-center justify-between">
+                        <div className="flex-1 mr-4">
+                           <div className="h-1.5 w-full bg-[#F0F0F0] rounded-full overflow-hidden">
+                              <div className="h-full bg-[#00FF00] transition-all duration-1000" style={{ width: `${task.progress}%` }}></div>
+                           </div>
+                        </div>
+                        <span className="text-[10px] font-bold text-[#111]">{task.progress}%</span>
+                     </div>
                   </div>
-                )}
-              </div>
-            </div>
-          )}
-        </div>
+                ))
+              )}
+           </div>
+        </section>
+
+        {/* Notes Preview */}
+        <section className="space-y-6">
+           <div className="flex items-center justify-between px-2">
+              <h3 className="text-lg font-bold">Mental Buffer</h3>
+              <Link to="/profile" className="text-xs font-bold text-[#00FF00]">Open Notes</Link>
+           </div>
+           <div className="grid grid-cols-2 gap-4">
+              {recentNotes.slice(0, 2).map(note => (
+                <div key={note.id} className="bg-white border border-[#E5E5E5] rounded-xl p-5 space-y-3 neo-highlight !shadow-[3px_3px_0px_0px_#EFEFEF] hover:!shadow-[4px_4px_0px_0px_#00FF00] transition-all cursor-pointer">
+                   <h5 className="text-sm font-bold truncate">{note.title}</h5>
+                   <p className="text-[10px] text-[#666] line-clamp-3 leading-relaxed">{note.body}</p>
+                </div>
+              ))}
+           </div>
+        </section>
       </div>
-    </AppShell>
+    </WorkHiveLayout>
   );
 }
+
+

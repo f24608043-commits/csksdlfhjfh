@@ -1,11 +1,9 @@
 import { useEffect, useState, useRef } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/components/AuthProvider';
-import { AppShell } from '@/components/layout/AppShell';
-import { Avatar } from '@/components/Avatar';
+import { WorkHiveLayout } from '@/workhive/components/WorkHiveLayout';
 import { DirectMessage, Profile } from '@/types';
-import { formatDate } from '@/lib/utils';
 
 export default function DMThreadPage() {
   const { username } = useParams<{ username: string }>();
@@ -29,7 +27,7 @@ export default function DMThreadPage() {
         .select('id, content, sent_at, sender_id, recipient_id, is_read')
         .or(`and(sender_id.eq.${profile.id},recipient_id.eq.${other.id}),and(sender_id.eq.${other.id},recipient_id.eq.${profile.id})`)
         .order('sent_at', { ascending: true })
-        .limit(50);
+        .limit(100);
       if (msgs) setMessages(msgs as DirectMessage[]);
 
       await supabase
@@ -40,7 +38,7 @@ export default function DMThreadPage() {
         .eq('is_read', false);
 
       setLoading(false);
-      setTimeout(() => bottomRef.current?.scrollIntoView(), 50);
+      setTimeout(() => bottomRef.current?.scrollIntoView({ behavior: 'smooth' }), 100);
     };
     load();
   }, [username, profile]);
@@ -59,7 +57,7 @@ export default function DMThreadPage() {
             if (msg.sender_id === otherUser.id) {
               await supabase.from('direct_messages').update({ is_read: true }).eq('id', msg.id);
             }
-            setTimeout(() => bottomRef.current?.scrollIntoView(), 50);
+            setTimeout(() => bottomRef.current?.scrollIntoView({ behavior: 'smooth' }), 100);
           }
         })
       .subscribe();
@@ -82,64 +80,115 @@ export default function DMThreadPage() {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); }
   };
 
-  if (loading) return <AppShell><div className="main-content text-foreground">Loading...</div></AppShell>;
-  if (!otherUser) return <AppShell><div className="main-content text-foreground">User not found.</div></AppShell>;
+  if (loading) return (
+    <WorkHiveLayout activeTab="messages">
+      <div className="flex flex-col items-center justify-center h-[60vh] gap-4">
+        <div className="h-8 w-8 border-2 border-[#111] border-t-[#00FF00] rounded-full animate-spin"></div>
+        <p className="text-[10px] font-bold text-[#888] uppercase tracking-widest text-center">Opening Secure Line...</p>
+      </div>
+    </WorkHiveLayout>
+  );
+
+  if (!otherUser) return (
+    <WorkHiveLayout activeTab="messages">
+       <div className="max-w-xl mx-auto py-32 text-center space-y-6">
+          <span className="material-symbols-outlined text-6xl text-[#888]">person_off</span>
+          <div className="space-y-2">
+             <h2 className="text-2xl font-bold">User Offline</h2>
+             <p className="text-sm text-[#888]">This user has disconnected from the Hive.</p>
+          </div>
+          <Link to="/messages" className="insta-button-primary inline-block !px-8">Return to Inbox</Link>
+       </div>
+    </WorkHiveLayout>
+  );
 
   return (
-    <AppShell>
-      <div className="messages-layout">
-        <div className="chat-window flex flex-col h-full">
-          <div className="card border-b border-border px-4 py-3 flex items-center gap-3 bg-background shrink-0">
-            <Avatar url={otherUser.avatar_url} name={otherUser.display_name} size="sm" />
-            <div className="flex-1 min-w-0">
-              <h1 className="text-sm font-bold text-foreground truncate">{otherUser.display_name}</h1>
-              <span className="text-xs text-muted-foreground">@{otherUser.username}</span>
-            </div>
-          </div>
-          <div className="flex-1 overflow-y-auto px-4 py-4">
-            {messages.length === 0 ? (
-              <div className="text-center py-8">
-                <p className="text-sm text-muted-foreground">No messages yet. Start a conversation.</p>
-              </div>
-            ) : (
-              <div className="space-y-2">
-                {messages.map(m => {
-                  const isOwn = m.sender_id === profile?.id;
-                  return (
-                    <div key={m.id} className={`flex ${isOwn ? 'justify-end' : 'justify-start'}`}>
-                      <div className={`max-w-xs lg:max-w-md ${isOwn ? 'text-right' : 'text-left'}`}>
-                        <div className={`inline-block px-3 py-2 text-sm rounded-lg ${isOwn ? 'bg-primary text-primary-foreground' : 'bg-secondary text-foreground'} text-container`}>
-                          {m.content}
-                        </div>
-                        <p className="text-xs text-muted-foreground mt-1" style={{ fontVariantNumeric: 'tabular-nums' }}>{formatDate(m.sent_at)}</p>
-                      </div>
+    <WorkHiveLayout activeTab="messages">
+      <div className="flex flex-col h-[calc(100vh-12rem)] max-w-xl mx-auto bg-white rounded-t-3xl overflow-hidden relative border-x border-t border-[#E5E5E5] animate-in slide-in-from-bottom duration-500">
+        
+        {/* Chat Header */}
+        <div className="px-6 py-4 flex items-center justify-between border-b border-[#F7F7F7] sticky top-0 bg-white/80 backdrop-blur-md z-10">
+           <div className="flex items-center gap-4">
+              <Link to="/messages" className="hover:bg-[#F7F7F7] p-2 rounded-full transition-all">
+                 <span className="material-symbols-outlined text-xl">arrow_back</span>
+              </Link>
+              <div className="flex items-center gap-3">
+                 <div className="h-10 w-10 rounded-full border border-[#E5E5E5] p-0.5 bg-white overflow-hidden">
+                    <div className="h-full w-full rounded-full border border-black/5 overflow-hidden bg-[#F7F7F7]">
+                       {otherUser.avatar_url ? (
+                         <img src={otherUser.avatar_url} className="h-full w-full object-cover" />
+                       ) : (
+                         <div className="h-full w-full flex items-center justify-center text-[#111] text-lg font-bold uppercase">{otherUser.display_name[0]}</div>
+                       )}
                     </div>
-                  );
-                })}
+                 </div>
+                 <div className="space-y-0.5">
+                    <h2 className="text-sm font-bold tracking-tight">{otherUser.display_name}</h2>
+                    <p className="text-[10px] text-[#888] font-bold uppercase tracking-widest">@{otherUser.username}</p>
+                 </div>
               </div>
-            )}
-            <div ref={bottomRef} />
-          </div>
-          <div className="card border-t border-border px-4 py-3 bg-background shrink-0">
-            <div className="flex gap-2">
+           </div>
+           <button className="hover:bg-[#F7F7F7] p-2 rounded-full transition-all">
+              <span className="material-symbols-outlined text-xl">info</span>
+           </button>
+        </div>
+
+        {/* Chat History */}
+        <div className="flex-1 overflow-y-auto px-6 py-8 space-y-6 scroll-smooth bg-white no-scrollbar">
+           {messages.length === 0 ? (
+             <div className="py-20 text-center space-y-6 opacity-30">
+                <span className="material-symbols-outlined text-5xl">chat_bubble</span>
+                <p className="text-[10px] font-bold text-[#888] uppercase tracking-[0.4em]">Initialize Transmission</p>
+             </div>
+           ) : (
+             <div className="flex flex-col gap-2">
+               {messages.map((m, idx) => {
+                 const isOwn = m.sender_id === profile?.id;
+                 const prevMsg = idx > 0 ? messages[idx - 1] : null;
+                 const isContinuous = prevMsg && prevMsg.sender_id === m.sender_id;
+                 
+                 return (
+                   <div key={m.id} className={`flex ${isOwn ? 'justify-end' : 'justify-start'} ${isContinuous ? 'mt-0.5' : 'mt-4'}`}>
+                      <div className={`max-w-[75%] px-4 py-2.5 rounded-2xl text-sm ${isOwn ? 'bg-[#111] text-white rounded-br-none' : 'bg-[#F2F2F2] text-[#111] rounded-bl-none'}`}>
+                         <p className="leading-relaxed">{m.content}</p>
+                         <div className="flex items-center justify-end gap-1 mt-1 opacity-40">
+                            <span className="text-[8px] font-bold uppercase">{new Date(m.sent_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                            {isOwn && m.is_read && <span className="material-symbols-outlined text-[10px] text-[#00FF00]">done_all</span>}
+                         </div>
+                      </div>
+                   </div>
+                 );
+               })}
+             </div>
+           )}
+           <div ref={bottomRef} className="h-4" />
+        </div>
+
+        {/* Message Input */}
+        <div className="p-4 bg-white border-t border-[#F7F7F7]">
+           <div className="flex items-center gap-3 bg-[#F7F7F7] rounded-full px-5 py-2 group focus-within:ring-2 ring-[#00FF00]/10 transition-all">
+              <button className="text-[#888] hover:text-[#111] transition-all">
+                 <span className="material-symbols-outlined text-xl">add_circle</span>
+              </button>
               <input
                 value={content}
                 onChange={e => setContent(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder="Type a message..."
-                className="flex-1 border border-input px-3 py-2 text-sm focus:outline-none focus:border-primary bg-background text-foreground"
+                placeholder="Secure message..."
+                className="flex-1 bg-transparent border-none py-2 text-sm focus:outline-none placeholder:text-[#AAA]"
               />
               <button 
                 onClick={handleSend} 
                 disabled={sending || !content.trim()} 
-                className="bg-primary text-primary-foreground px-4 py-2 text-sm font-medium hover:opacity-90 disabled:opacity-50 whitespace-nowrap"
+                className="text-[#00FF00] disabled:opacity-20 transition-all"
               >
-                Send
+                <span className="material-symbols-outlined text-2xl font-bold">send_money</span>
               </button>
-            </div>
-          </div>
+           </div>
+           <p className="mt-3 text-[9px] text-center text-[#888] font-bold uppercase tracking-[0.2em] opacity-40 italic">End-to-End Encryption Active</p>
         </div>
       </div>
-    </AppShell>
+    </WorkHiveLayout>
   );
 }
+

@@ -43,7 +43,7 @@ export default function LoginPage() {
     }
   }, []);
 
-  if (loading) return <div className="p-8 text-foreground">Loading...</div>;
+  if (loading) return <div className="p-8 font-black uppercase text-2xl">Loading...</div>;
   if (user) return <Navigate to="/dashboard" replace />;
 
   const handleGoogleSignIn = async () => {
@@ -77,64 +77,97 @@ export default function LoginPage() {
         setError(err.message);
       }
       setSubmitting(false);
-      setTimeout(() => setSubmitting(false), 2000);
       return;
     }
     navigate('/dashboard');
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="w-full max-w-sm border border-border p-8">
-        <h1 className="text-2xl font-bold text-center text-foreground mb-6">WorkHive</h1>
+    <div className="min-h-screen flex items-center justify-center bg-white p-6 md:p-12 lg:p-24 selection:bg-[#FF0000] selection:text-white">
+      <div className="w-full max-w-[540px]">
+        {/* Brand Header */}
+        <div className="text-center mb-16 space-y-6">
+            <div className="inline-block border-[4px] border-black bg-[#00FF00] px-4 py-1 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] font-['Space_Mono']">
+               <span className="text-[14px] font-black text-black uppercase tracking-[0.4em]">AUTHENTICATION GATE</span>
+            </div>
+            <h1 className="text-7xl md:text-9xl font-black text-black tracking-tighter uppercase leading-none font-['Archivo_Black']">
+              WORK<span className="underline decoration-[#0000FF] decoration-[12px] underline-offset-8">HIVE</span>
+            </h1>
+        </div>
 
-        <button
-          onClick={handleGoogleSignIn}
-          className="w-full border border-border flex items-center justify-center gap-2 px-4 py-2 text-sm text-foreground hover:bg-secondary/50 mb-4"
-        >
-          Continue with Google
-        </button>
+        {/* Login Card */}
+        <div className="border-[4px] border-black bg-white p-10 md:p-16 shadow-[16px_16px_0px_0px_rgba(0,0,0,1)] transition-all hover:translate-x-[-4px] hover:translate-y-[-4px] hover:shadow-[20px_20px_0px_0px_rgba(0,0,0,1)]">
+           <div className="space-y-12">
+              <button
+                onClick={handleGoogleSignIn}
+                className="w-full h-20 border-[4px] border-black bg-white flex items-center justify-center gap-6 text-xs font-black text-black uppercase tracking-[0.4em] hover:bg-yellow-50 transition-all active:translate-y-1 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] font-['Archivo_Black']"
+              >
+                <img src="https://www.google.com/favicon.ico" alt="Google" className="w-6 h-6 border-[2px] border-black" />
+                <span>SIGN IN WITH GOOGLE</span>
+              </button>
 
-        <div className="text-xs text-muted-foreground text-center my-4">or</div>
+              <div className="flex items-center gap-8">
+                 <div className="h-1 flex-1 bg-black"></div>
+                 <span className="text-xs font-black uppercase tracking-[0.5em] font-['Space_Mono']">OR</span>
+                 <div className="h-1 flex-1 bg-black"></div>
+              </div>
 
-        <form onSubmit={handleSubmit}>
-          <div className="mb-4">
-            <label className="block text-sm font-medium text-foreground mb-1">Email</label>
-            <input
-              type="email"
-              value={email}
-              onChange={e => setEmail(e.target.value)}
-              required
-              className="w-full border border-input px-3 py-2 text-sm text-foreground bg-background focus:outline-none focus:border-primary"
-            />
-          </div>
-          <div className="mb-2">
-            <label className="block text-sm font-medium text-foreground mb-1">Password</label>
-            <input
-              type="password"
-              value={password}
-              onChange={e => setPassword(e.target.value)}
-              required
-              minLength={8}
-              className="w-full border border-input px-3 py-2 text-sm text-foreground bg-background focus:outline-none focus:border-primary"
-            />
-          </div>
-          <div className="text-right mb-4">
-            <span className="text-xs text-muted-foreground">Forgot password?</span>
-          </div>
-          {error && <p className="text-xs text-destructive mb-4">{error}</p>}
-          <button
-            type="submit"
-            disabled={submitting || cooldown}
-            className="w-full bg-primary text-primary-foreground py-2 text-sm font-medium hover:opacity-90 disabled:opacity-50"
-          >
-            {submitting ? 'Signing in...' : 'Sign in'}
-          </button>
-        </form>
-        <p className="mt-4 text-sm text-muted-foreground">
-          Don't have an account? <Link to="/register" className="text-primary hover:underline">Sign up</Link>
-        </p>
+              <form onSubmit={handleSubmit} className="space-y-10">
+                <div className="space-y-8">
+                  <div className="space-y-3">
+                    <label className="text-[12px] font-black text-black uppercase tracking-[0.4em] font-['Space_Mono']">EMAIL ADDRESS</label>
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={e => setEmail(e.target.value)}
+                      required
+                      placeholder="YOU@EMAIL.COM"
+                      className="w-full h-18 border-[4px] border-black bg-white p-4 text-base font-black uppercase focus:outline-none focus:bg-yellow-50 transition-all placeholder:text-black/30 font-['Space_Mono']"
+                    />
+                  </div>
+                  <div className="space-y-3">
+                    <div className="flex justify-between items-center">
+                       <label className="text-[12px] font-black text-black uppercase tracking-[0.4em] font-['Space_Mono']">PASSWORD</label>
+                       <span className="text-[10px] font-black text-[#0000FF] uppercase tracking-[0.2em] hover:underline underline-offset-4 cursor-pointer">FORGOT?</span>
+                    </div>
+                    <input
+                      type="password"
+                      value={password}
+                      onChange={e => setPassword(e.target.value)}
+                      required
+                      minLength={8}
+                      placeholder="••••••••"
+                      className="w-full h-18 border-[4px] border-black bg-white p-4 text-base font-black uppercase focus:outline-none focus:bg-yellow-50 transition-all placeholder:text-black/30 font-['Space_Mono']"
+                    />
+                  </div>
+                </div>
+
+                {error && (
+                   <div className="border-[4px] border-black bg-[#FF0000] p-6 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+                      <p className="text-xs text-white font-black uppercase tracking-widest text-center">{error}</p>
+                   </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={submitting || cooldown}
+                  className="w-full h-20 bg-black text-white text-sm font-black uppercase tracking-[0.6em] hover:bg-[#0000FF] transition-all active:translate-y-1 shadow-[8px_8px_0px_0px_rgba(0,255,0,1)] disabled:opacity-50 font-['Archivo_Black']"
+                >
+                   {submitting ? 'PROCESSING...' : 'ESTABLISH LINK'}
+                </button>
+              </form>
+           </div>
+        </div>
+
+        {/* Footer Link */}
+        <div className="mt-16 text-center border-[4px] border-black bg-white p-6 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
+            <p className="text-xs font-black text-black uppercase tracking-[0.4em] font-['Space_Mono']">
+              NO ACCOUNT? <Link to="/register" className="text-[#0000FF] hover:underline underline-offset-8 decoration-[3px]">REGISTER HERE</Link>
+            </p>
+        </div>
       </div>
     </div>
   );
 }
+
+

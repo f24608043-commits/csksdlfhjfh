@@ -1,19 +1,10 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/components/AuthProvider';
-import { AppShell } from '@/components/layout/AppShell';
-import { Avatar } from '@/components/Avatar';
+import { WorkHiveLayout } from '@/workhive/components/WorkHiveLayout';
 import { Community, CommunityMember, Task, TaskComment, Profile } from '@/types';
-import { formatDate, sanitizeText } from '@/lib/utils';
 import { useNotes } from '@/hooks/useNotes';
-
-const priorityColor: Record<string, string> = {
-  low: 'text-muted-foreground',
-  medium: 'text-primary',
-  high: 'text-orange-600',
-  urgent: 'text-destructive',
-};
 
 export default function CommunityTasksPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -27,12 +18,7 @@ export default function CommunityTasksPage() {
   const [comments, setComments] = useState<TaskComment[]>([]);
   const [commentText, setCommentText] = useState('');
   const [showCreate, setShowCreate] = useState(false);
-  const [createTitle, setCreateTitle] = useState('');
-  const [createDesc, setCreateDesc] = useState('');
-  const [createAssignTo, setCreateAssignTo] = useState('');
-  const [createPriority, setCreatePriority] = useState<Task['priority']>('medium');
-  const [createDeadline, setCreateDeadline] = useState('');
-  const [createError, setCreateError] = useState('');
+  const [createData, setCreateData] = useState({ title: '', desc: '', assignTo: '', priority: 'medium' as Task['priority'], deadline: '' });
   const [creating, setCreating] = useState(false);
 
   useEffect(() => {
@@ -44,45 +30,24 @@ export default function CommunityTasksPage() {
         const { data: mem } = await supabase.from('community_members').select('*').eq('community_id', c.id).eq('user_id', profile.id).maybeSingle();
         if (mem) setMembership(mem as CommunityMember);
       }
-      const { data: taskData } = await supabase
-        .from('tasks')
-        .select('*, assignee:profiles!tasks_assigned_to_fkey(id, username, display_name, avatar_url)')
-        .eq('community_id', c.id)
-        .order('created_at', { ascending: false })
-        .limit(100);
+      const { data: taskData } = await supabase.from('tasks').select('*, assignee:profiles!tasks_assigned_to_fkey(id, username, display_name, avatar_url)').eq('community_id', c.id).order('created_at', { ascending: false });
       if (taskData) setTasks(taskData as any);
-      const { data: memData } = await supabase
-        .from('community_members')
-        .select('*, profile:profiles!community_members_user_id_fkey(id, username, display_name, avatar_url)')
-        .eq('community_id', c.id);
+      const { data: memData } = await supabase.from('community_members').select('*, profile:profiles!community_members_user_id_fkey(id, username, display_name, avatar_url)').eq('community_id', c.id);
       if (memData) setMembers(memData as any);
       setLoading(false);
     };
     load();
   }, [slug, profile]);
 
-  const loadComments = async (taskId: string) => {
-    const { data } = await supabase
-      .from('task_comments')
-      .select('*, author:profiles!task_comments_user_id_fkey(display_name, avatar_url)')
-      .eq('task_id', taskId)
-      .order('created_at', { ascending: true });
+  const handleSelectTask = async (task: Task) => {
+    setSelectedTask(task);
+    const { data } = await supabase.from('task_comments').select('*, author:profiles!task_comments_user_id_fkey(display_name, avatar_url)').eq('task_id', task.id).order('created_at', { ascending: true });
     if (data) setComments(data as any);
   };
 
-  const handleSelectTask = async (task: Task) => {
-    setSelectedTask(task);
-    await loadComments(task.id);
-  };
-
-  const handleUpdateTask = async (field: string, value: any) => {
+  const handleUpdateStatus = async (status: Task['status']) => {
     if (!selectedTask) return;
-    const { data } = await supabase
-      .from('tasks')
-      .update({ [field]: value })
-      .eq('id', selectedTask.id)
-      .select('*, assignee:profiles!tasks_assigned_to_fkey(id, username, display_name, avatar_url)')
-      .single();
+    const { data } = await supabase.from('tasks').update({ status }).eq('id', selectedTask.id).select('*, assignee:profiles!tasks_assigned_to_fkey(id, username, display_name, avatar_url)').single();
     if (data) {
       setSelectedTask(data as any);
       setTasks(prev => prev.map(t => t.id === data.id ? (data as any) : t));
@@ -93,253 +58,184 @@ export default function CommunityTasksPage() {
     if (!commentText.trim() || !selectedTask || !profile) return;
     await supabase.from('task_comments').insert({ task_id: selectedTask.id, user_id: profile.id, content: commentText.trim() });
     setCommentText('');
-    await loadComments(selectedTask.id);
+    const { data } = await supabase.from('task_comments').select('*, author:profiles!task_comments_user_id_fkey(display_name, avatar_url)').eq('task_id', selectedTask.id).order('created_at', { ascending: true });
+    if (data) setComments(data as any);
   };
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!community || !profile) return;
-    setCreateError('');
     setCreating(true);
-    const { error } = await supabase.from('tasks').insert({
-      community_id: community.id,
-      assigned_by: profile.id,
-      assigned_to: createAssignTo || null,
-      title: createTitle.trim(),
-      description: createDesc.trim(),
-      priority: createPriority,
-      deadline: createDeadline || null,
+    await supabase.from('tasks').insert({
+      community_id: community.id, assigned_by: profile.id, assigned_to: createData.assignTo || null,
+      title: createData.title.trim(), description: createData.desc.trim(), priority: createData.priority, deadline: createData.deadline || null,
     });
-    if (error) { setCreateError(error.message); setCreating(false); return; }
     setShowCreate(false);
-    setCreateTitle(''); setCreateDesc(''); setCreateAssignTo(''); setCreatePriority('medium'); setCreateDeadline('');
-    setCreating(false);
-    const { data: taskData } = await supabase
-      .from('tasks')
-      .select('*, assignee:profiles!tasks_assigned_to_fkey(id, username, display_name, avatar_url)')
-      .eq('community_id', community.id)
-      .order('created_at', { ascending: false })
-      .limit(100);
+    setCreateData({ title: '', desc: '', assignTo: '', priority: 'medium', deadline: '' });
+    const { data: taskData } = await supabase.from('tasks').select('*, assignee:profiles!tasks_assigned_to_fkey(id, username, display_name, avatar_url)').eq('community_id', community.id).order('created_at', { ascending: false });
     if (taskData) setTasks(taskData as any);
+    setCreating(false);
   };
 
-  const handleDeleteTask = async (taskId: string) => {
-    await supabase.from('tasks').delete().eq('id', taskId);
-    setTasks(prev => prev.filter(t => t.id !== taskId));
-    if (selectedTask?.id === taskId) setSelectedTask(null);
-  };
-
-  if (loading) return <AppShell><div className="p-8 text-foreground">Loading...</div></AppShell>;
-  if (!community || !membership) return <AppShell><div className="p-8 text-foreground">Not a member.</div></AppShell>;
-
-  const isAdminOrOwner = membership.role === 'owner' || membership.role === 'admin' || profile?.is_superadmin;
-  const statuses: Task['status'][] = ['todo', 'in_progress', 'review', 'done'];
-  const statusLabels: Record<string, string> = { todo: 'Todo', in_progress: 'In Progress', review: 'Review', done: 'Done' };
-  const now = new Date();
+  if (loading) return <WorkHiveLayout activeTab="dashboard"><div className="flex h-screen items-center justify-center animate-pulse">Syncing Hub...</div></WorkHiveLayout>;
+  if (!community || !membership) return <WorkHiveLayout activeTab="dashboard"><div className="p-10 text-center font-bold">Access Restricted</div></WorkHiveLayout>;
 
   return (
-    <AppShell>
-      <div className="flex h-full">
-        <div className={`${selectedTask ? 'w-2/3' : 'w-full'} overflow-y-auto p-6`}>
-          <div className="flex items-center justify-between mb-4">
-            <h1 className="text-base font-bold text-foreground">{community.name} — Tasks</h1>
-            {isAdminOrOwner && (
-              <button onClick={() => setShowCreate(!showCreate)} className="bg-primary text-primary-foreground px-3 py-1 text-sm hover:opacity-90">
-                {showCreate ? 'Cancel' : 'Create Task'}
-              </button>
-            )}
-          </div>
-
-          {showCreate && (
-            <div className="border border-border p-4 mb-4">
-              <form onSubmit={handleCreate}>
-                <div className="mb-3">
-                  <label className="block text-sm font-medium text-foreground mb-1">Title</label>
-                  <input value={createTitle} onChange={e => setCreateTitle(e.target.value)} required className="w-full border border-input px-3 py-2 text-sm focus:outline-none focus:border-primary bg-background text-foreground" />
-                </div>
-                <div className="mb-3">
-                  <label className="block text-sm font-medium text-foreground mb-1">Description</label>
-                  <textarea value={createDesc} onChange={e => setCreateDesc(e.target.value)} className="w-full border border-input px-3 py-2 text-sm focus:outline-none focus:border-primary bg-background text-foreground" rows={3} />
-                </div>
-                <div className="mb-3">
-                  <label className="block text-sm font-medium text-foreground mb-1">Assign To</label>
-                  <select value={createAssignTo} onChange={e => setCreateAssignTo(e.target.value)} className="w-full border border-input px-3 py-2 text-sm focus:outline-none focus:border-primary bg-background text-foreground">
-                    <option value="">Unassigned</option>
-                    {members.map(m => <option key={m.user_id} value={m.user_id}>{m.profile.display_name}</option>)}
-                  </select>
-                </div>
-                <div className="flex gap-3 mb-3">
-                  <div className="flex-1">
-                    <label className="block text-sm font-medium text-foreground mb-1">Priority</label>
-                    <select value={createPriority} onChange={e => setCreatePriority(e.target.value as Task['priority'])} className="w-full border border-input px-3 py-2 text-sm focus:outline-none focus:border-primary bg-background text-foreground">
-                      <option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="urgent">Urgent</option>
-                    </select>
-                  </div>
-                  <div className="flex-1">
-                    <label className="block text-sm font-medium text-foreground mb-1">Deadline</label>
-                    <input type="datetime-local" value={createDeadline} onChange={e => setCreateDeadline(e.target.value)} className="w-full border border-input px-3 py-2 text-sm focus:outline-none focus:border-primary bg-background text-foreground" />
-                  </div>
-                </div>
-                {createError && <p className="text-xs text-destructive mb-3">{createError}</p>}
-                <button type="submit" disabled={creating} className="bg-primary text-primary-foreground px-4 py-2 text-sm hover:opacity-90 disabled:opacity-50">
-                  {creating ? 'Creating...' : 'Create Task'}
-                </button>
-              </form>
-            </div>
-          )}
-
-          <div className="flex gap-4 overflow-x-auto pb-4">
-            {statuses.map(status => {
-              const statusTasks = tasks.filter(t => t.status === status);
-              return (
-                <div key={status} className="min-w-[280px] flex-shrink-0">
-                  <div className="flex items-center gap-2 mb-2 pb-1 border-b border-border">
-                    <h2 className="text-sm font-semibold text-foreground">{statusLabels[status]}</h2>
-                    <span className="text-xs bg-secondary text-muted-foreground px-1.5 py-0.5">{statusTasks.length}</span>
-                  </div>
-                  {statusTasks.map(t => {
-                    const isOverdue = t.deadline && new Date(t.deadline) < now && t.status !== 'done';
-                    return (
-                      <div
-                        key={t.id}
-                        onClick={() => handleSelectTask(t)}
-                        className={`border border-border p-3 mb-2 cursor-pointer hover:bg-secondary/50 ${selectedTask?.id === t.id ? 'bg-secondary border-primary' : ''}`}
-                      >
-                        <p className="text-sm font-medium text-foreground">{t.title}</p>
-                        <div className="mt-1 flex items-center gap-2">
-                          {t.assignee && <Avatar url={t.assignee.avatar_url} name={t.assignee.display_name} size="sm" />}
-                          <span className="text-xs text-muted-foreground">{t.assignee?.display_name || 'Unassigned'}</span>
-                        </div>
-                        <div className="mt-1 flex gap-2 text-xs items-center">
-                          <span className={priorityColor[t.priority]}>{t.priority}</span>
-                          {t.deadline && <span className={isOverdue ? 'text-destructive' : 'text-muted-foreground'}>Due {formatDate(t.deadline)}</span>}
-                        </div>
-                        {t.progress > 0 && (
-                          <div className="mt-2 h-1.5 bg-secondary w-full">
-                            <div className="h-full bg-primary" style={{ width: `${t.progress}%` }} />
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                  {statusTasks.length === 0 && <p className="text-xs text-muted-foreground">No tasks</p>}
-                </div>
-              );
-            })}
-          </div>
+    <WorkHiveLayout activeTab="dashboard">
+      <div className="max-w-xl mx-auto space-y-8 pb-10">
+        <div className="px-4 flex items-center justify-between">
+           <div>
+              <h1 className="text-xl font-bold tracking-tight">Mission Board</h1>
+              <p className="text-[10px] text-[#888] font-bold uppercase tracking-widest">{community.name}</p>
+           </div>
+           <button onClick={() => setShowCreate(true)} className="p-2 bg-[#111] text-white rounded-full hover:bg-black transition-all">
+              <span className="material-symbols-outlined text-xl">add</span>
+           </button>
         </div>
 
-        {selectedTask && (
-          <div className="w-1/3 border-l border-border overflow-y-auto p-4 bg-background">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-base font-bold text-foreground">{selectedTask.title}</h2>
-              <button onClick={() => setSelectedTask(null)} className="text-xs text-muted-foreground hover:text-foreground">Close</button>
-            </div>
-            <p className="text-sm text-muted-foreground mb-4">{selectedTask.description || 'No description.'}</p>
-
-            <div className="mb-3">
-              <label className="block text-xs text-muted-foreground mb-1">Status</label>
-              <select value={selectedTask.status} onChange={e => handleUpdateTask('status', e.target.value)} className="w-full border border-input px-2 py-1 text-sm focus:outline-none focus:border-primary bg-background text-foreground">
-                {statuses.map(s => <option key={s} value={s}>{statusLabels[s]}</option>)}
-              </select>
-            </div>
-
-            <div className="mb-3">
-              <label className="block text-xs text-muted-foreground mb-1">Progress: {selectedTask.progress}%</label>
-              <input type="range" min="0" max="100" value={selectedTask.progress} onMouseUp={e => handleUpdateTask('progress', parseInt((e.target as any).value))} onChange={e => setSelectedTask({ ...selectedTask, progress: parseInt(e.target.value) })} className="w-full" />
-            </div>
-
-            <div className="mb-3 text-xs text-muted-foreground space-y-1">
-              <p>Priority: <span className={priorityColor[selectedTask.priority]}>{selectedTask.priority}</span></p>
-              <p>Assigned to: {selectedTask.assignee?.display_name || 'Unassigned'}</p>
-              {selectedTask.deadline && <p>Deadline: {formatDate(selectedTask.deadline)}</p>}
-            </div>
-
-            {isAdminOrOwner && (
-              <button onClick={() => handleDeleteTask(selectedTask.id)} className="text-xs text-destructive hover:underline mb-4">
-                Delete task
-              </button>
-            )}
-
-            <TaskNotesSection taskId={selectedTask.id} />
-
-            <div className="border-t border-border pt-4 mt-4">
-              <h3 className="text-sm font-semibold text-foreground mb-2">Comments</h3>
-              {comments.length === 0 ? (
-                <p className="text-xs text-muted-foreground mb-3">No comments.</p>
-              ) : (
-                <div className="mb-3 space-y-2">
-                  {comments.map(c => (
-                    <div key={c.id} className="border border-border p-2">
-                      <p className="text-xs font-medium text-foreground">{c.author?.display_name || 'Unknown'}</p>
-                      <p className="text-sm text-foreground">{c.content}</p>
-                      <p className="text-xs text-muted-foreground">{formatDate(c.created_at)}</p>
-                    </div>
-                  ))}
+        <div className="space-y-4 px-4">
+           {tasks.map(t => (
+             <div 
+               key={t.id} 
+               onClick={() => handleSelectTask(t)}
+               className="bg-white border border-[#E5E5E5] rounded-2xl p-5 hover:border-[#111] transition-all cursor-pointer group"
+             >
+                <div className="flex items-center justify-between mb-3 text-[9px] font-bold text-[#888] uppercase tracking-widest">
+                   <span className={`px-2 py-0.5 rounded-full border ${t.priority === 'urgent' ? 'bg-red-50 text-red-600 border-red-100' : 'bg-gray-50'}`}>
+                      {t.priority}
+                   </span>
+                   <span>{t.status.replace('_', ' ')}</span>
                 </div>
-              )}
-              <div className="flex gap-2">
-                <input
-                  value={commentText}
-                  onChange={e => setCommentText(e.target.value)}
-                  placeholder="Add a comment..."
-                  className="flex-1 border border-input px-2 py-1 text-sm focus:outline-none focus:border-primary bg-background text-foreground"
-                  onKeyDown={e => { if (e.key === 'Enter') handleAddComment(); }}
-                />
-                <button onClick={handleAddComment} className="bg-primary text-primary-foreground px-3 py-1 text-xs hover:opacity-90">Add</button>
+                <h3 className="text-sm font-bold mb-3">{t.title}</h3>
+                <div className="flex items-center justify-between">
+                   <div className="flex -space-x-2">
+                      {t.assignee ? (
+                        <div className="h-6 w-6 rounded-full border-2 border-white bg-[#F7F7F7] overflow-hidden">
+                           {t.assignee.avatar_url ? <img src={t.assignee.avatar_url} className="h-full w-full object-cover" /> : <div className="h-full w-full flex items-center justify-center text-[8px] font-bold">{t.assignee.display_name[0]}</div>}
+                        </div>
+                      ) : (
+                        <div className="h-6 w-6 rounded-full border-2 border-white bg-[#F7F7F7] flex items-center justify-center"><span className="material-symbols-outlined text-xs">person</span></div>
+                      )}
+                   </div>
+                   {t.progress > 0 && <span className="text-[10px] font-bold text-[#00FF00]">{t.progress}% done</span>}
+                </div>
+             </div>
+           ))}
+        </div>
+      </div>
+
+      {selectedTask && (
+        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm animate-in fade-in duration-300" onClick={() => setSelectedTask(null)}>
+           <div className="absolute inset-y-0 right-0 w-full max-w-md bg-white shadow-2xl animate-in slide-in-from-right duration-500 overflow-y-auto" onClick={e => e.stopPropagation()}>
+              <div className="p-6 border-b border-[#F7F7F7] flex items-center justify-between sticky top-0 bg-white z-10">
+                 <h2 className="text-lg font-bold">Mission Details</h2>
+                 <button onClick={() => setSelectedTask(null)} className="h-8 w-8 rounded-full hover:bg-[#F7F7F7] flex items-center justify-center transition-all">
+                    <span className="material-symbols-outlined text-xl">close</span>
+                 </button>
               </div>
-            </div>
-          </div>
-        )}
-      </div>
-    </AppShell>
-  );
-}
-
-function TaskNotesSection({ taskId }: { taskId: string }) {
-  const { notes, load, add, remove } = useNotes();
-  const [showAdd, setShowAdd] = useState(false);
-  const [title, setTitle] = useState('');
-  const [body, setBody] = useState('');
-  const [error, setError] = useState('');
-
-  useEffect(() => { load(); }, [taskId]);
-
-  const taskNotes = notes.filter(n => n.linked_task_id === taskId);
-
-  const handleAdd = async () => {
-    if (!title.trim()) { setError('Title required.'); return; }
-    const { error: err } = await add(sanitizeText(title), sanitizeText(body), 'medium', taskId);
-    if (err) { setError(err); return; }
-    setTitle(''); setBody(''); setShowAdd(false); setError('');
-  };
-
-  return (
-    <div className="border-t border-border pt-4 mt-4">
-      <div className="flex items-center justify-between mb-2">
-        <h3 className="text-sm font-semibold text-foreground">My Notes</h3>
-        <button onClick={() => setShowAdd(!showAdd)} className="text-xs text-primary hover:underline">
-          {showAdd ? 'Cancel' : '+ Add note'}
-        </button>
-      </div>
-      {showAdd && (
-        <div className="border border-border p-3 mb-2">
-          <input value={title} onChange={e => setTitle(e.target.value)} placeholder="Note title" className="w-full border border-input px-2 py-1 text-sm mb-2 focus:outline-none focus:border-primary bg-background text-foreground" />
-          <textarea value={body} onChange={e => setBody(e.target.value)} placeholder="Body" rows={2} className="w-full border border-input px-2 py-1 text-sm mb-2 focus:outline-none focus:border-primary bg-background text-foreground" />
-          {error && <p className="text-xs text-destructive mb-2">{error}</p>}
-          <button onClick={handleAdd} className="bg-primary text-primary-foreground px-3 py-1 text-xs hover:opacity-90">Save</button>
+              <div className="p-8 space-y-8">
+                 <div className="space-y-2">
+                    <p className="text-[10px] font-bold text-[#888] uppercase tracking-widest">Target Objective</p>
+                    <h3 className="text-2xl font-bold leading-tight">{selectedTask.title}</h3>
+                 </div>
+                 <div className="space-y-4">
+                    <p className="text-[10px] font-bold text-[#888] uppercase tracking-widest">Briefing</p>
+                    <p className="text-sm text-[#111] leading-relaxed bg-[#F9F9F9] p-4 rounded-xl">{selectedTask.description || 'No detailed intel provided.'}</p>
+                 </div>
+                 <div className="grid grid-cols-2 gap-6">
+                    <div className="space-y-2">
+                       <p className="text-[10px] font-bold text-[#888] uppercase tracking-widest">Status</p>
+                       <select 
+                         value={selectedTask.status} 
+                         onChange={e => handleUpdateStatus(e.target.value as Task['status'])}
+                         className="insta-input w-full !py-2 text-xs"
+                       >
+                          <option value="todo">Pending</option>
+                          <option value="in_progress">Active</option>
+                          <option value="review">Audit</option>
+                          <option value="done">Completed</option>
+                       </select>
+                    </div>
+                    <div className="space-y-2">
+                       <p className="text-[10px] font-bold text-[#888] uppercase tracking-widest">Timeline</p>
+                       <div className="text-xs font-bold border border-[#E5E5E5] p-2 rounded-lg text-center uppercase">
+                          {selectedTask.deadline ? new Date(selectedTask.deadline).toLocaleDateString() : 'N/A'}
+                       </div>
+                    </div>
+                 </div>
+                 
+                 <div className="space-y-6 pt-4 border-t border-[#F7F7F7]">
+                    <h4 className="text-xs font-bold uppercase tracking-widest text-[#888]">Transmission Log</h4>
+                    <div className="space-y-4">
+                       {comments.map(c => (
+                         <div key={c.id} className="flex gap-3 items-start">
+                            <div className="h-6 w-6 rounded-full bg-[#111] text-white flex items-center justify-center text-[8px] font-bold shrink-0">{c.author?.display_name[0]}</div>
+                            <div className="space-y-1">
+                               <p className="text-xs"><span className="font-bold mr-2">@{c.author?.display_name}</span>{c.content}</p>
+                               <span className="text-[8px] text-[#AAA] font-bold uppercase">{new Date(c.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                            </div>
+                         </div>
+                       ))}
+                    </div>
+                    <div className="relative">
+                       <input 
+                         type="text" 
+                         placeholder="New transmission..." 
+                         value={commentText}
+                         onChange={e => setCommentText(e.target.value)}
+                         onKeyDown={e => e.key === 'Enter' && handleAddComment()}
+                         className="insta-input w-full pr-12 !py-2 !rounded-xl"
+                       />
+                       <button onClick={handleAddComment} className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-[#00FF00]"><span className="material-symbols-outlined text-xl">send</span></button>
+                    </div>
+                 </div>
+              </div>
+           </div>
         </div>
       )}
-      {taskNotes.length === 0 && !showAdd && <p className="text-xs text-muted-foreground">No notes for this task.</p>}
-      {taskNotes.map(n => (
-        <div key={n.id} className="border border-border p-2 mb-1">
-          <div className="flex justify-between">
-            <span className="text-sm text-foreground font-medium">{n.title}</span>
-            <button onClick={() => remove(n.id)} className="text-xs text-destructive hover:underline">Delete</button>
-          </div>
-          {n.body && <p className="text-xs text-muted-foreground">{n.body}</p>}
+
+      {showCreate && (
+        <div className="fixed inset-0 z-50 bg-white p-6 animate-in slide-in-from-bottom duration-500 overflow-y-auto">
+           <div className="max-w-md mx-auto space-y-8">
+              <div className="flex items-center justify-between">
+                 <h2 className="text-2xl font-bold">New Mission</h2>
+                 <button onClick={() => setShowCreate(false)} className="material-symbols-outlined">close</button>
+              </div>
+              <form onSubmit={handleCreate} className="space-y-6">
+                 <div className="space-y-2">
+                    <label className="text-[10px] font-bold text-[#888] uppercase tracking-widest">Objective Title</label>
+                    <input value={createData.title} onChange={e => setCreateData({ ...createData, title: e.target.value })} required className="insta-input w-full" placeholder="What needs to be done?" />
+                 </div>
+                 <div className="space-y-2">
+                    <label className="text-[10px] font-bold text-[#888] uppercase tracking-widest">Briefing</label>
+                    <textarea value={createData.desc} onChange={e => setCreateData({ ...createData, desc: e.target.value })} rows={3} className="insta-input w-full" placeholder="Intelligence and assets..." />
+                 </div>
+                 <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                       <label className="text-[10px] font-bold text-[#888] uppercase tracking-widest">Sector Handler</label>
+                       <select value={createData.assignTo} onChange={e => setCreateData({ ...createData, assignTo: e.target.value })} className="insta-input w-full text-xs">
+                          <option value="">Unassigned</option>
+                          {members.map(m => <option key={m.user_id} value={m.user_id}>{m.profile.display_name}</option>)}
+                       </select>
+                    </div>
+                    <div className="space-y-2">
+                       <label className="text-[10px] font-bold text-[#888] uppercase tracking-widest">Priority</label>
+                       <select value={createData.priority} onChange={e => setCreateData({ ...createData, priority: e.target.value as any })} className="insta-input w-full text-xs">
+                          <option value="low">Low</option>
+                          <option value="medium">Medium</option>
+                          <option value="high">High</option>
+                          <option value="urgent">Urgent</option>
+                       </select>
+                    </div>
+                 </div>
+                 <button type="submit" disabled={creating} className="insta-button-accent w-full !py-4 font-bold text-sm">
+                    {creating ? 'Synchronizing...' : 'Initialize Mission'}
+                 </button>
+              </form>
+           </div>
         </div>
-      ))}
-    </div>
+      )}
+    </WorkHiveLayout>
   );
 }
+

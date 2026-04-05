@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>WorkHive Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-bright": "#36393f",
+            "secondary-container": "#42447b",
+            "secondary-fixed": "#e1e0ff",
+            "on-tertiary-container": "#452000",
+            "surface-variant": "#31353b",
+            "tertiary-fixed": "#ffdcc5",
+            "surface-container-highest": "#31353b",
+            "on-secondary-container": "#b2b3f2",
+            "on-error": "#690005",
+            "inverse-on-surface": "#2d3136",
+            "surface-container-high": "#262a30",
+            "on-error-container": "#ffdad6",
+            "on-primary": "#1000a9",
+            "on-surface-variant": "#c7c4d7",
+            "on-primary-fixed": "#07006c",
+            "surface": "#101419",
+            "on-secondary-fixed-variant": "#404178",
+            "on-tertiary-fixed-variant": "#703700",
+            "primary-fixed": "#e1e0ff",
+            "outline": "#908fa0",
+            "inverse-primary": "#494bd6",
+            "secondary": "#c0c1ff",
+            "on-secondary-fixed": "#13144a",
+            "inverse-surface": "#e0e2ea",
+            "on-surface": "#e0e2ea",
+            "error": "#ffb4ab",
+            "tertiary-fixed-dim": "#ffb783",
+            "on-tertiary": "#4f2500",
+            "primary-fixed-dim": "#c0c1ff",
+            "on-tertiary-fixed": "#301400",
+            "secondary-fixed-dim": "#c0c1ff",
+            "on-background": "#e0e2ea",
+            "surface-container-low": "#181c21",
+            "tertiary-container": "#d97721",
+            "on-primary-fixed-variant": "#2f2ebe",
+            "on-secondary": "#292a60",
+            "primary-container": "#8083ff",
+            "surface-tint": "#c0c1ff",
+            "tertiary": "#ffb783",
+            "surface-dim": "#101419",
+            "error-container": "#93000a",
+            "on-primary-container": "#0d0096",
+            "primary": "#c0c1ff",
+            "surface-container": "#1c2025",
+            "surface-container-lowest": "#0a0e13",
+            "background": "#101419",
+            "outline-variant": "#464554"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "fontFamily": {
+            "headline": ["Inter"],
+            "body": ["Inter"],
+            "label": ["Inter"]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    body { font-family: 'Inter', sans-serif; background-color: #101419; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    .glass-card { background: rgba(28, 32, 37, 0.7); backdrop-filter: blur(12px); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="text-on-surface bg-surface selection:bg-primary/30">
+<!-- TopAppBar Execution -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-6 h-16 bg-slate-950/70 backdrop-blur-xl shadow-[0px_24px_48px_rgba(0,0,0,0.4)]">
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-indigo-400 hover:bg-indigo-500/10 p-2 rounded-lg transition-all active:scale-95">menu</button>
+<span class="text-xl font-black text-indigo-400 tracking-tighter">WorkHive</span>
+</div>
+<div class="hidden md:flex flex-1 max-w-md mx-8">
+<div class="relative w-full group">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-indigo-400 transition-colors">search</span>
+<input class="w-full bg-surface-container-lowest border-none ring-1 ring-outline-variant/20 focus:ring-primary/40 rounded-xl pl-10 pr-4 py-2 text-sm transition-all outline-none" placeholder="Search tasks, notes..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-slate-400 hover:text-indigo-400 transition-colors">notifications</button>
+<div class="h-8 w-8 rounded-full overflow-hidden ring-2 ring-indigo-500/20">
+<img class="h-full w-full object-cover" data-alt="Professional headshot of a young male professional with a friendly expression in a modern office environment" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA3k0c2gjeGBe5U1bHuFJyY4HL4otiCilQEeujHW1Kxy0lJcaXGN7MjGcHMKcRAtHUHZ9HrCsMqc0vvcDa1hFsA4BrKkUBi9Vv1-od5EzAObBu92Q5IQGOW-sIPC1X4_PalSTrKyKTVjWeuUWfowOzMDsyOnuWcH-tV_cjKrvblz6gjQ2xIKTILBHbdFrY8zFqtvex7DVuhdSFWL3nC-IseWvJ_hX2kEDX7UG2zdy4mDmmkmIgBVvuTJd3DZFXrKa0JhCCpqDcmrIw"/>
+</div>
+</div>
+</header>
+<!-- NavigationDrawer (Mobile/Sidebar logic combined) -->
+<aside class="fixed inset-y-0 left-0 z-[60] w-72 bg-slate-950/90 backdrop-blur-2xl shadow-2xl hidden md:flex flex-col pt-20">
+<div class="px-6 py-4 flex items-center gap-3">
+<div class="h-10 w-10 rounded-xl bg-indigo-500/20 flex items-center justify-center text-indigo-400">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">account_circle</span>
+</div>
+<div class="flex flex-col">
+<span class="font-bold text-on-surface text-sm">Alex Rivera</span>
+<span class="text-xs text-slate-500">Pro Plan</span>
+</div>
+</div>
+<nav class="mt-4 flex-1 px-4 space-y-1">
+<a class="flex items-center gap-4 px-4 py-3 bg-indigo-500/20 text-indigo-300 border-l-4 border-indigo-500 rounded-r-xl transition-all duration-300" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="text-sm tracking-wide">Dashboard</span>
+</a>
+<a class="flex items-center gap-4 px-4 py-3 text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 rounded-xl transition-all duration-300" href="#">
+<span class="material-symbols-outlined">insights</span>
+<span class="text-sm tracking-wide">Analytics</span>
+</a>
+<a class="flex items-center gap-4 px-4 py-3 text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 rounded-xl transition-all duration-300" href="#">
+<span class="material-symbols-outlined">assignment</span>
+<span class="text-sm tracking-wide">Tasks</span>
+</a>
+<a class="flex items-center gap-4 px-4 py-3 text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 rounded-xl transition-all duration-300" href="#">
+<span class="material-symbols-outlined">description</span>
+<span class="text-sm tracking-wide">Notes</span>
+</a>
+<a class="flex items-center gap-4 px-4 py-3 text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 rounded-xl transition-all duration-300" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="text-sm tracking-wide">Settings</span>
+</a>
+</nav>
+<div class="p-6">
+<span class="text-[10px] text-slate-600 uppercase tracking-widest font-bold">v2.4.0</span>
+</div>
+</aside>
+<!-- Main Content Stage -->
+<main class="pt-24 pb-20 md:pb-8 md:pl-72 min-h-screen bg-surface">
+<div class="max-w-[1100px] mx-auto px-6">
+<!-- Welcome Header -->
+<section class="mb-10">
+<h1 class="text-3xl md:text-4xl font-black text-on-surface tracking-tight mb-2">Welcome back, Abu Bakar!</h1>
+<p class="text-on-surface-variant text-lg">Here's what's happening today.</p>
+</section>
+<!-- Bento Grid Stats -->
+<section class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+<div class="glass-card p-6 rounded-2xl border border-white/5 ring-1 ring-white/5 shadow-xl hover:ring-indigo-500/20 transition-all group">
+<span class="material-symbols-outlined text-indigo-400 mb-3 block group-hover:scale-110 transition-transform">mail</span>
+<div class="text-2xl font-bold mb-1">12</div>
+<div class="text-xs text-on-surface-variant uppercase tracking-wider font-semibold">Unread messages</div>
+</div>
+<div class="glass-card p-6 rounded-2xl border border-white/5 ring-1 ring-white/5 shadow-xl hover:ring-indigo-500/20 transition-all group">
+<span class="material-symbols-outlined text-indigo-400 mb-3 block group-hover:scale-110 transition-transform">groups</span>
+<div class="text-2xl font-bold mb-1">08</div>
+<div class="text-xs text-on-surface-variant uppercase tracking-wider font-semibold">Communities joined</div>
+</div>
+<div class="glass-card p-6 rounded-2xl border border-white/5 ring-1 ring-white/5 shadow-xl hover:ring-indigo-500/20 transition-all group">
+<span class="material-symbols-outlined text-indigo-400 mb-3 block group-hover:scale-110 transition-transform">task_alt</span>
+<div class="text-2xl font-bold mb-1">24</div>
+<div class="text-xs text-on-surface-variant uppercase tracking-wider font-semibold">Active tasks</div>
+</div>
+<div class="glass-card p-6 rounded-2xl border border-white/5 ring-1 ring-white/5 shadow-xl hover:ring-indigo-500/20 transition-all group">
+<span class="material-symbols-outlined text-indigo-400 mb-3 block group-hover:scale-110 transition-transform">edit_note</span>
+<div class="text-2xl font-bold mb-1">142</div>
+<div class="text-xs text-on-surface-variant uppercase tracking-wider font-semibold">Personal notes</div>
+</div>
+</section>
+<div class="grid lg:grid-cols-3 gap-8">
+<!-- Main Column: Activity Feed -->
+<div class="lg:col-span-2 space-y-8">
+<section>
+<div class="flex items-center justify-between mb-6">
+<h2 class="text-xl font-bold flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-indigo-500 shadow-[0_0_8px_rgba(99,102,241,0.8)]"></span>
+                Activity Feed
+              </h2>
+<button class="text-xs text-indigo-400 font-bold hover:underline">View All</button>
+</div>
+<div class="space-y-4">
+<!-- Feed Item 1 -->
+<div class="glass-card p-4 rounded-xl border border-white/5 flex gap-4 hover:bg-white/5 transition-colors">
+<div class="h-10 w-10 rounded-full bg-secondary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-secondary text-lg">chat</span>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-start mb-1">
+<p class="text-sm font-medium"><span class="text-indigo-300">Sarah Chen</span> sent a message in <span class="text-indigo-300">Design Systems</span></p>
+<span class="text-[10px] text-on-surface-variant">2m ago</span>
+</div>
+<p class="text-xs text-on-surface-variant line-clamp-1 italic">"Just updated the component library with the new obsidian tokens..."</p>
+</div>
+</div>
+<!-- Feed Item 2 -->
+<div class="glass-card p-4 rounded-xl border border-white/5 flex gap-4 hover:bg-white/5 transition-colors">
+<div class="h-10 w-10 rounded-full bg-emerald-500/10 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[#22C55E] text-lg">check_circle</span>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-start mb-1">
+<p class="text-sm font-medium">Task Completed: <span class="text-indigo-300">Landing Page Wireframes</span></p>
+<span class="text-[10px] text-on-surface-variant">1h ago</span>
+</div>
+<div class="w-full bg-surface-container-lowest h-1.5 rounded-full overflow-hidden mt-2">
+<div class="bg-[#22C55E] h-full w-full"></div>
+</div>
+</div>
+</div>
+<!-- Feed Item 3 -->
+<div class="glass-card p-4 rounded-xl border border-white/5 flex gap-4 hover:bg-white/5 transition-colors">
+<div class="h-10 w-10 rounded-full bg-indigo-500/10 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-indigo-400 text-lg">group_add</span>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-start mb-1">
+<p class="text-sm font-medium">New Community Update in <span class="text-indigo-300">AI Researchers</span></p>
+<span class="text-[10px] text-on-surface-variant">3h ago</span>
+</div>
+<p class="text-xs text-on-surface-variant">12 new members joined today. Welcome them!</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Previews: Progress bars for tasks -->
+<section>
+<h2 class="text-xl font-bold mb-6">Current Progress</h2>
+<div class="grid md:grid-cols-2 gap-4">
+<div class="bg-surface-container p-5 rounded-2xl border border-white/5">
+<div class="flex justify-between items-center mb-4">
+<span class="text-sm font-bold">Q4 Roadmap</span>
+<span class="text-xs text-indigo-400">75%</span>
+</div>
+<div class="w-full bg-surface-container-lowest h-2 rounded-full overflow-hidden">
+<div class="bg-gradient-to-r from-indigo-500 to-indigo-300 h-full w-3/4"></div>
+</div>
+</div>
+<div class="bg-surface-container p-5 rounded-2xl border border-white/5">
+<div class="flex justify-between items-center mb-4">
+<span class="text-sm font-bold">API Integration</span>
+<span class="text-xs text-emerald-400">40%</span>
+</div>
+<div class="w-full bg-surface-container-lowest h-2 rounded-full overflow-hidden">
+<div class="bg-gradient-to-r from-[#22C55E] to-[#4ade80] h-full w-[40%]"></div>
+</div>
+</div>
+</div>
+</section>
+</div>
+<!-- Sidebar Column: Quick Actions & Notes -->
+<div class="space-y-8">
+<!-- Quick Actions -->
+<section class="glass-card p-6 rounded-2xl border border-white/5 ring-1 ring-white/10">
+<h3 class="text-sm font-bold uppercase tracking-widest text-on-surface-variant mb-6">Quick Actions</h3>
+<div class="space-y-3">
+<button class="w-full flex items-center justify-between p-3 rounded-xl bg-surface-container-high hover:bg-primary/20 text-indigo-300 transition-all group">
+<span class="flex items-center gap-3 font-medium">
+<span class="material-symbols-outlined text-lg">add_circle</span>
+                  Create community
+                </span>
+<span class="material-symbols-outlined opacity-0 group-hover:opacity-100 transition-opacity">chevron_right</span>
+</button>
+<button class="w-full flex items-center justify-between p-3 rounded-xl bg-surface-container-high hover:bg-primary/20 text-indigo-300 transition-all group">
+<span class="flex items-center gap-3 font-medium">
+<span class="material-symbols-outlined text-lg">send</span>
+                  Send message
+                </span>
+<span class="material-symbols-outlined opacity-0 group-hover:opacity-100 transition-opacity">chevron_right</span>
+</button>
+<button class="w-full flex items-center justify-between p-3 rounded-xl bg-surface-container-high hover:bg-primary/20 text-indigo-300 transition-all group">
+<span class="flex items-center gap-3 font-medium">
+<span class="material-symbols-outlined text-lg">playlist_add</span>
+                  Add task
+                </span>
+<span class="material-symbols-outlined opacity-0 group-hover:opacity-100 transition-opacity">chevron_right</span>
+</button>
+</div>
+</section>
+<!-- Previews: Last 3 Notes -->
+<section>
+<h3 class="text-sm font-bold uppercase tracking-widest text-on-surface-variant mb-4">Recent Notes</h3>
+<div class="space-y-3">
+<div class="bg-surface-container-low p-4 rounded-xl border border-white/5 hover:border-indigo-500/30 transition-all cursor-pointer">
+<h4 class="text-sm font-bold mb-1">Product Discovery Call</h4>
+<p class="text-xs text-on-surface-variant line-clamp-2">Meeting with the logistics team to discuss the Q3 expansion strategy and driver onboarding flow.</p>
+<div class="mt-2 text-[10px] text-indigo-400 font-medium">Oct 24, 2023</div>
+</div>
+<div class="bg-surface-container-low p-4 rounded-xl border border-white/5 hover:border-indigo-500/30 transition-all cursor-pointer">
+<h4 class="text-sm font-bold mb-1">Component Refactor</h4>
+<p class="text-xs text-on-surface-variant line-clamp-2">Moving all buttons to the new Design System tokens. Checking accessibility contrast ratios.</p>
+<div class="mt-2 text-[10px] text-indigo-400 font-medium">Oct 23, 2023</div>
+</div>
+<div class="bg-surface-container-low p-4 rounded-xl border border-white/5 hover:border-indigo-500/30 transition-all cursor-pointer">
+<h4 class="text-sm font-bold mb-1">UI Inspiration</h4>
+<p class="text-xs text-on-surface-variant line-clamp-2">Look into glassmorphism variations and how to handle high-contrast shadows on dark backgrounds.</p>
+<div class="mt-2 text-[10px] text-indigo-400 font-medium">Oct 21, 2023</div>
+</div>
+</div>
+</section>
+</div>
+</div>
+</div>
+</main>
+<!-- BottomNavBar Execution (Mobile Only) -->
+<nav class="fixed bottom-0 w-full z-50 flex justify-around items-center px-4 py-3 md:hidden bg-slate-950/80 backdrop-blur-lg shadow-[0_-4px_20px_rgba(0,0,0,0.5)]">
+<a class="flex items-center justify-center bg-indigo-500/20 text-indigo-300 rounded-xl p-3 shadow-[inset_0px_1px_1px_rgba(192,193,255,0.1)] active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined">home</span>
+</a>
+<a class="flex items-center justify-center text-slate-500 p-3 hover:text-indigo-400 active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined">search</span>
+</a>
+<a class="flex items-center justify-center text-slate-500 p-3 hover:text-indigo-400 active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined">notifications</span>
+</a>
+<a class="flex items-center justify-center text-slate-500 p-3 hover:text-indigo-400 active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined">person</span>
+</a>
+</nav>
+</body></html>
