@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="description" content="WorkHive Dashboard - Your productivity hub">
+    <meta name="theme-color" content="#101419">
+    <meta name="robots" content="index, follow">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL@20..48,100..700,0..1&display=swap" rel="stylesheet">
+    <title>WorkHive Dashboard</title>
+    
+    <!-- Critical CSS Inline -->
+    <style>
+        /* Critical CSS for above-the-fold content */
+        :root {
+            --surface: #101419;
+            --surface-container: #1c2025;
+            --surface-container-low: #181c21;
+            --surface-container-high: #262a30;
+            --on-surface: #e0e2ea;
+            --on-surface-variant: #c7c4d7;
+            --primary: #c0c1ff;
+            --primary-container: #8083ff;
+            --indigo-400: #818cf8;
+            --outline-variant: #464554;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background-color: var(--surface);
+            color: var(--on-surface);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            min-height: 100vh;
+        }
+
+        /* Performance optimizations */
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        .glass-card {
+            background: rgba(28, 32, 37, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Loading states */
+        .skeleton {
+            background: linear-gradient(90deg, var(--surface-container) 25%, var(--surface-container-high) 50%, var(--surface-container) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Smooth transitions */
+        .transition-all {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Focus styles for accessibility */
+        .focus-ring:focus {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+
+        /* Hover effects */
+        .hover-lift:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Mobile optimizations */
+        @media (max-width: 768px) {
+            .mobile-hidden {
+                display: none !important;
+            }
+        }
+
+        /* Print styles */
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+
+    <!-- Non-critical CSS will be loaded asynchronously -->
+    <link rel="stylesheet" href="https://cdn.tailwindcss.com?plugins=forms,container-queries" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdn.tailwindcss.com?plugins=forms,container-queries"></noscript>
+
+    <!-- Tailwind config -->
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "surface-bright": "#36393f",
+                        "secondary-container": "#42447b",
+                        "secondary-fixed": "#e1e0ff",
+                        "on-tertiary-container": "#452000",
+                        "surface-variant": "#31353b",
+                        "tertiary-fixed": "#ffdcc5",
+                        "surface-container-highest": "#31353b",
+                        "on-secondary-container": "#b2b3f2",
+                        "on-error": "#690005",
+                        "inverse-on-surface": "#2d3136",
+                        "surface-container-high": "#262a30",
+                        "on-error-container": "#ffdad6",
+                        "on-primary": "#1000a9",
+                        "on-surface-variant": "#c7c4d7",
+                        "on-primary-fixed": "#07006c",
+                        "surface": "#101419",
+                        "on-secondary-fixed-variant": "#404178",
+                        "on-tertiary-fixed-variant": "#703700",
+                        "primary-fixed": "#e1e0ff",
+                        "outline": "#908fa0",
+                        "inverse-primary": "#494bd6",
+                        "secondary": "#c0c1ff",
+                        "on-secondary-fixed": "#13144a",
+                        "inverse-surface": "#e0e2ea",
+                        "on-surface": "#e0e2ea",
+                        "error": "#ffb4ab",
+                        "tertiary-fixed-dim": "#ffb783",
+                        "on-tertiary": "#4f2500",
+                        "primary-fixed-dim": "#c0c1ff",
+                        "on-tertiary-fixed": "#301400",
+                        "secondary-fixed-dim": "#c0c1ff",
+                        "on-background": "#e0e2ea",
+                        "surface-container-low": "#181c21",
+                        "tertiary-container": "#d97721",
+                        "on-primary-fixed-variant": "#2f2ebe",
+                        "on-secondary": "#292a60",
+                        "primary-container": "#8083ff",
+                        "surface-tint": "#c0c1ff",
+                        "tertiary": "#ffb783",
+                        "surface-dim": "#101419",
+                        "error-container": "#93000a",
+                        "on-primary-container": "#0d0096",
+                        "primary": "#c0c1ff",
+                        "surface-container": "#1c2025",
+                        "surface-container-lowest": "#0a0e13",
+                        "background": "#101419",
+                        "outline-variant": "#464554"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    fontFamily: {
+                        "headline": ["Inter"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    },
+                    animation: {
+                        "fade-in": "fadeIn 0.5s ease-in-out",
+                        "slide-up": "slideUp 0.3s ease-out",
+                        "pulse-slow": "pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite"
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            "0%": { opacity: "0" },
+                            "100%": { opacity: "1" }
+                        },
+                        slideUp: {
+                            "0%": { transform: "translateY(10px)", opacity: "0" },
+                            "100%": { transform: "translateY(0)", opacity: "1" }
+                        }
+                    }
+                },
+            },
+        }
+    </script>
+
+    <!-- Performance monitoring -->
+    <script>
+        // Performance monitoring setup
+        if ('performance' in window && 'measure' in performance) {
+            window.addEventListener('load', () => {
+                const perfData = performance.getEntriesByType('navigation')[0];
+                console.log('Page Load Time:', perfData.loadEventEnd - perfData.navigationStart, 'ms');
+            });
+        }
+
+        // Service Worker registration for offline support
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').catch(() => {
+                    // Service worker registration failed - continue without it
+                });
+            });
+        }
+    </script>
+</head>
+
+<body class="text-on-surface bg-surface selection:bg-primary/30">
+    <!-- Skip to main content for accessibility -->
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-primary text-white px-4 py-2 rounded">
+        Skip to main content
+    </a>
+
+    <!-- Loading indicator -->
+    <div id="loading-indicator" class="fixed inset-0 bg-surface z-50 flex items-center justify-center" style="display: none;">
+        <div class="text-center">
+            <div class="w-12 h-12 border-4 border-primary/20 border-t-primary rounded-full animate-spin mb-4"></div>
+            <p class="text-on-surface-variant">Loading...</p>
+        </div>
+    </div>
+
+    <!-- TopAppBar with performance optimizations -->
+    <header class="fixed top-0 w-full z-50 flex justify-between items-center px-6 h-16 bg-slate-950/70 backdrop-blur-xl shadow-[0px_24px_48px_rgba(0,0,0,0.4)] no-print">
+        <div class="flex items-center gap-4">
+            <button id="menu-toggle" class="material-symbols-outlined text-indigo-400 hover:bg-indigo-500/10 p-2 rounded-lg transition-all active:scale-95 focus-ring" aria-label="Toggle menu">
+                menu
+            </button>
+            <span class="text-xl font-black text-indigo-400 tracking-tighter">WorkHive</span>
+        </div>
+        
+        <!-- Search with debouncing -->
+        <div class="hidden md:flex flex-1 max-w-md mx-8">
+            <div class="relative w-full group">
+                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-indigo-400 transition-colors">search</span>
+                <input 
+                    id="search-input"
+                    class="w-full bg-surface-container-lowest border-none ring-1 ring-outline-variant/20 focus:ring-primary/40 rounded-xl pl-10 pr-4 py-2 text-sm transition-all outline-none focus-ring" 
+                    placeholder="Search tasks, notes..." 
+                    type="search"
+                    autocomplete="off"
+                    aria-label="Search"
+                >
+                <div id="search-results" class="absolute top-full left-0 right-0 mt-2 bg-surface-container rounded-xl shadow-xl hidden">
+                    <!-- Search results will be populated here -->
+                </div>
+            </div>
+        </div>
+        
+        <div class="flex items-center gap-4">
+            <button class="material-symbols-outlined text-slate-400 hover:text-indigo-400 transition-colors focus-ring relative" aria-label="Notifications">
+                notifications
+                <span class="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+            </button>
+            <div class="h-8 w-8 rounded-full overflow-hidden ring-2 ring-indigo-500/20 cursor-pointer hover:ring-indigo-500/40 transition-all">
+                <img 
+                    class="h-full w-full object-cover" 
+                    alt="User avatar"
+                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuA3k0c2gjeGBe5U1bHuFJyY4HL4otiCilQEeujHW1Kxy0lJcaXGN7MjGcHMKcRAtHUHZ9HrCsMqc0vvcDa1hFsA4BrKkUBi9Vv1-od5EzAObBu92Q5IQGOW-sIPC1X4_PalSTrKyKTVjWeuUWfowOzMDsyOnuWcH-tV_cjKrvblz6gjQ2xIKTILBHbdFrY8zFqtvex7DVuhdSFWL3nC-IseWvJ_hX2kEDX7UG2zdy4mDmmkmIgBVvuTJd3DZFXrKa0JhCCpqDcmrIw"
+                    loading="lazy"
+                    width="32"
+                    height="32"
+                >
+            </div>
+        </div>
+    </header>
+
+    <!-- NavigationDrawer with mobile optimization -->
+    <aside id="navigation-drawer" class="fixed inset-y-0 left-0 z-[60] w-72 bg-slate-950/90 backdrop-blur-2xl shadow-2xl transform -translate-x-full transition-transform duration-300 md:translate-x-0 md:flex flex-col pt-20">
+        <div class="px-6 py-4 flex items-center gap-3">
+            <div class="h-10 w-10 rounded-xl bg-indigo-500/20 flex items-center justify-center text-indigo-400">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">account_circle</span>
+            </div>
+            <div class="flex flex-col">
+                <span class="font-bold text-on-surface text-sm">Alex Rivera</span>
+                <span class="text-xs text-slate-500">Pro Plan</span>
+            </div>
+        </div>
+        
+        <nav class="mt-4 flex-1 px-4 space-y-1 overflow-y-auto no-scrollbar">
+            <a class="flex items-center gap-4 px-4 py-3 bg-indigo-500/20 text-indigo-300 border-l-4 border-indigo-500 rounded-r-xl transition-all duration-300" href="#" aria-current="page">
+                <span class="material-symbols-outlined">dashboard</span>
+                <span class="text-sm tracking-wide">Dashboard</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 rounded-xl transition-all duration-300" href="#">
+                <span class="material-symbols-outlined">insights</span>
+                <span class="text-sm tracking-wide">Analytics</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 rounded-xl transition-all duration-300" href="#">
+                <span class="material-symbols-outlined">assignment</span>
+                <span class="text-sm tracking-wide">Tasks</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 rounded-xl transition-all duration-300" href="#">
+                <span class="material-symbols-outlined">description</span>
+                <span class="text-sm tracking-wide">Notes</span>
+            </a>
+            <a class="flex items-center gap-4 px-4 py-3 text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 rounded-xl transition-all duration-300" href="#">
+                <span class="material-symbols-outlined">settings</span>
+                <span class="text-sm tracking-wide">Settings</span>
+            </a>
+        </nav>
+        
+        <div class="p-6">
+            <span class="text-[10px] text-slate-600 uppercase tracking-widest font-bold">v2.4.0</span>
+        </div>
+    </aside>
+
+    <!-- Main Content with lazy loading -->
+    <main id="main-content" class="pt-24 pb-20 md:pb-8 md:pl-72 min-h-screen bg-surface">
+        <div class="max-w-[1100px] mx-auto px-6">
+            <!-- Welcome Header -->
+            <section class="mb-10 animate-fade-in">
+                <h1 class="text-3xl md:text-4xl font-black text-on-surface tracking-tight mb-2">Welcome back, Abu Bakar!</h1>
+                <p class="text-on-surface-variant text-lg">Here's what's happening today.</p>
+            </section>
+
+            <!-- Bento Grid Stats with skeleton loading -->
+            <section class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                <div class="stat-card glass-card p-6 rounded-2xl border border-white/5 ring-1 ring-white/5 shadow-xl hover:ring-indigo-500/20 transition-all group hover-lift">
+                    <span class="material-symbols-outlined text-indigo-400 mb-3 block group-hover:scale-110 transition-transform">mail</span>
+                    <div class="text-2xl font-bold mb-1" data-stat="unread-messages">12</div>
+                    <div class="text-xs text-on-surface-variant uppercase tracking-wider font-semibold">Unread messages</div>
+                </div>
+                <div class="stat-card glass-card p-6 rounded-2xl border border-white/5 ring-1 ring-white/5 shadow-xl hover:ring-indigo-500/20 transition-all group hover-lift">
+                    <span class="material-symbols-outlined text-indigo-400 mb-3 block group-hover:scale-110 transition-transform">groups</span>
+                    <div class="text-2xl font-bold mb-1" data-stat="communities">08</div>
+                    <div class="text-xs text-on-surface-variant uppercase tracking-wider font-semibold">Communities joined</div>
+                </div>
+                <div class="stat-card glass-card p-6 rounded-2xl border border-white/5 ring-1 ring-white/5 shadow-xl hover:ring-indigo-500/20 transition-all group hover-lift">
+                    <span class="material-symbols-outlined text-indigo-400 mb-3 block group-hover:scale-110 transition-transform">task_alt</span>
+                    <div class="text-2xl font-bold mb-1" data-stat="active-tasks">24</div>
+                    <div class="text-xs text-on-surface-variant uppercase tracking-wider font-semibold">Active tasks</div>
+                </div>
+                <div class="stat-card glass-card p-6 rounded-2xl border border-white/5 ring-1 ring-white/5 shadow-xl hover:ring-indigo-500/20 transition-all group hover-lift">
+                    <span class="material-symbols-outlined text-indigo-400 mb-3 block group-hover:scale-110 transition-transform">edit_note</span>
+                    <div class="text-2xl font-bold mb-1" data-stat="personal-notes">142</div>
+                    <div class="text-xs text-on-surface-variant uppercase tracking-wider font-semibold">Personal notes</div>
+                </div>
+            </section>
+
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Main Column: Activity Feed -->
+                <div class="lg:col-span-2 space-y-8">
+                    <section>
+                        <div class="flex items-center justify-between mb-6">
+                            <h2 class="text-xl font-bold flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-indigo-500 shadow-[0_0_8px_rgba(99,102,241,0.8)] animate-pulse-slow"></span>
+                                Activity Feed
+                            </h2>
+                            <button class="text-xs text-indigo-400 font-bold hover:underline focus-ring">View All</button>
+                        </div>
+                        
+                        <div id="activity-feed" class="space-y-4">
+                            <!-- Activity items will be loaded here -->
+                        </div>
+                    </section>
+
+                    <!-- Progress Section -->
+                    <section>
+                        <h2 class="text-xl font-bold mb-6">Current Progress</h2>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div class="progress-card bg-surface-container p-5 rounded-2xl border border-white/5 hover-lift transition-all">
+                                <div class="flex justify-between items-center mb-4">
+                                    <span class="text-sm font-bold">Q4 Roadmap</span>
+                                    <span class="text-xs text-indigo-400" data-progress="q4-roadmap">75%</span>
+                                </div>
+                                <div class="w-full bg-surface-container-lowest h-2 rounded-full overflow-hidden">
+                                    <div class="bg-gradient-to-r from-indigo-500 to-indigo-300 h-full transition-all duration-1000" style="width: 75%"></div>
+                                </div>
+                            </div>
+                            <div class="progress-card bg-surface-container p-5 rounded-2xl border border-white/5 hover-lift transition-all">
+                                <div class="flex justify-between items-center mb-4">
+                                    <span class="text-sm font-bold">API Integration</span>
+                                    <span class="text-xs text-emerald-400" data-progress="api-integration">40%</span>
+                                </div>
+                                <div class="w-full bg-surface-container-lowest h-2 rounded-full overflow-hidden">
+                                    <div class="bg-gradient-to-r from-[#22C55E] to-[#4ade80] h-full transition-all duration-1000" style="width: 40%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Sidebar Column: Quick Actions & Notes -->
+                <div class="space-y-8">
+                    <!-- Quick Actions -->
+                    <section class="glass-card p-6 rounded-2xl border border-white/5 ring-1 ring-white/10">
+                        <h3 class="text-sm font-bold uppercase tracking-widest text-on-surface-variant mb-6">Quick Actions</h3>
+                        <div class="space-y-3">
+                            <button class="quick-action w-full flex items-center justify-between p-3 rounded-xl bg-surface-container-high hover:bg-primary/20 text-indigo-300 transition-all group focus-ring">
+                                <span class="flex items-center gap-3 font-medium">
+                                    <span class="material-symbols-outlined text-lg">add_circle</span>
+                                    Create community
+                                </span>
+                                <span class="material-symbols-outlined opacity-0 group-hover:opacity-100 transition-opacity">chevron_right</span>
+                            </button>
+                            <button class="quick-action w-full flex items-center justify-between p-3 rounded-xl bg-surface-container-high hover:bg-primary/20 text-indigo-300 transition-all group focus-ring">
+                                <span class="flex items-center gap-3 font-medium">
+                                    <span class="material-symbols-outlined text-lg">send</span>
+                                    Send message
+                                </span>
+                                <span class="material-symbols-outlined opacity-0 group-hover:opacity-100 transition-opacity">chevron_right</span>
+                            </button>
+                            <button class="quick-action w-full flex items-center justify-between p-3 rounded-xl bg-surface-container-high hover:bg-primary/20 text-indigo-300 transition-all group focus-ring">
+                                <span class="flex items-center gap-3 font-medium">
+                                    <span class="material-symbols-outlined text-lg">playlist_add</span>
+                                    Add task
+                                </span>
+                                <span class="material-symbols-outlined opacity-0 group-hover:opacity-100 transition-opacity">chevron_right</span>
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- Recent Notes -->
+                    <section>
+                        <h3 class="text-sm font-bold uppercase tracking-widest text-on-surface-variant mb-4">Recent Notes</h3>
+                        <div id="recent-notes" class="space-y-3">
+                            <!-- Notes will be loaded here -->
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- BottomNavBar (Mobile Only) -->
+    <nav class="fixed bottom-0 w-full z-50 flex justify-around items-center px-4 py-3 md:hidden bg-slate-950/80 backdrop-blur-lg shadow-[0_-4px_20px_rgba(0,0,0,0.5)] no-print">
+        <a class="flex items-center justify-center bg-indigo-500/20 text-indigo-300 rounded-xl p-3 shadow-[inset_0px_1px_1px_rgba(192,193,255,0.1)] active:scale-90 transition-transform focus-ring" href="#" aria-current="page">
+            <span class="material-symbols-outlined">home</span>
+        </a>
+        <a class="flex items-center justify-center text-slate-500 p-3 hover:text-indigo-400 active:scale-90 transition-transform focus-ring" href="#">
+            <span class="material-symbols-outlined">search</span>
+        </a>
+        <a class="flex items-center justify-center text-slate-500 p-3 hover:text-indigo-400 active:scale-90 transition-transform focus-ring relative" href="#">
+            <span class="material-symbols-outlined">notifications</span>
+            <span class="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+        </a>
+        <a class="flex items-center justify-center text-slate-500 p-3 hover:text-indigo-400 active:scale-90 transition-transform focus-ring" href="#">
+            <span class="material-symbols-outlined">person</span>
+        </a>
+    </nav>
+
+    <!-- Optimized JavaScript -->
+    <script>
+        // Performance optimizations and interactions
+        class WorkHiveDashboard {
+            constructor() {
+                this.init();
+                this.setupEventListeners();
+                this.loadData();
+                this.setupPerformanceMonitoring();
+            }
+
+            init() {
+                // Initialize mobile menu
+                this.menuToggle = document.getElementById('menu-toggle');
+                this.navigationDrawer = document.getElementById('navigation-drawer');
+                this.searchInput = document.getElementById('search-input');
+                this.searchResults = document.getElementById('search-results');
+                
+                // Data containers
+                this.activityFeed = document.getElementById('activity-feed');
+                this.recentNotes = document.getElementById('recent-notes');
+            }
+
+            setupEventListeners() {
+                // Mobile menu toggle
+                this.menuToggle?.addEventListener('click', () => this.toggleMobileMenu());
+                
+                // Search functionality with debouncing
+                this.searchInput?.addEventListener('input', this.debounce((e) => {
+                    this.handleSearch(e.target.value);
+                }, 300));
+
+                // Close search results on outside click
+                document.addEventListener('click', (e) => {
+                    if (!e.target.closest('#search-input') && !e.target.closest('#search-results')) {
+                        this.hideSearchResults();
+                    }
+                });
+
+                // Quick action buttons
+                document.querySelectorAll('.quick-action').forEach(button => {
+                    button.addEventListener('click', (e) => this.handleQuickAction(e));
+                });
+
+                // Keyboard navigation
+                document.addEventListener('keydown', (e) => this.handleKeyboardNavigation(e));
+
+                // Visibility change for performance
+                document.addEventListener('visibilitychange', () => this.handleVisibilityChange());
+            }
+
+            setupPerformanceMonitoring() {
+                // Monitor page performance
+                if ('performance' in window) {
+                    window.addEventListener('load', () => {
+                        const perfData = performance.getEntriesByType('navigation')[0];
+                        const loadTime = perfData.loadEventEnd - perfData.navigationStart;
+                        console.log(`Page loaded in ${loadTime}ms`);
+                        
+                        // Log slow components
+                        if (loadTime > 3000) {
+                            console.warn('Page load time exceeds 3 seconds');
+                        }
+                    });
+                }
+
+                // Monitor Core Web Vitals
+                if ('PerformanceObserver' in window) {
+                    const observer = new PerformanceObserver((list) => {
+                        list.getEntries().forEach((entry) => {
+                            if (entry.entryType === 'largest-contentful-paint') {
+                                console.log('LCP:', entry.startTime);
+                            }
+                            if (entry.entryType === 'first-input') {
+                                console.log('FID:', entry.processingStart - entry.startTime);
+                            }
+                            if (entry.entryType === 'layout-shift') {
+                                console.log('CLS:', entry.value);
+                            }
+                        });
+                    });
+                    
+                    observer.observe({ entryTypes: ['largest-contentful-paint', 'first-input', 'layout-shift'] });
+                }
+            }
+
+            toggleMobileMenu() {
+                this.navigationDrawer?.classList.toggle('-translate-x-full');
+                this.menuToggle?.classList.toggle('bg-indigo-500/20');
+            }
+
+            debounce(func, wait) {
+                let timeout;
+                return function executedFunction(...args) {
+                    const later = () => {
+                        clearTimeout(timeout);
+                        func(...args);
+                    };
+                    clearTimeout(timeout);
+                    timeout = setTimeout(later, wait);
+                };
+            }
+
+            handleSearch(query) {
+                if (query.length < 2) {
+                    this.hideSearchResults();
+                    return;
+                }
+
+                // Simulate search API call
+                this.showSearchResults([
+                    { title: 'Dashboard', type: 'page', icon: 'dashboard' },
+                    { title: 'Task Management', type: 'feature', icon: 'assignment' },
+                    { title: 'Note Taking', type: 'feature', icon: 'description' },
+                    { title: 'Community Settings', type: 'page', icon: 'groups' }
+                ].filter(item => item.title.toLowerCase().includes(query.toLowerCase())));
+            }
+
+            showSearchResults(results) {
+                if (!this.searchResults) return;
+
+                this.searchResults.innerHTML = results.map(result => `
+                    <div class="p-3 hover:bg-surface-container-high cursor-pointer transition-colors">
+                        <div class="flex items-center gap-3">
+                            <span class="material-symbols-outlined text-indigo-400">${result.icon}</span>
+                            <div>
+                                <div class="text-sm font-medium">${result.title}</div>
+                                <div class="text-xs text-on-surface-variant">${result.type}</div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+
+                this.searchResults.classList.remove('hidden');
+            }
+
+            hideSearchResults() {
+                this.searchResults?.classList.add('hidden');
+            }
+
+            handleQuickAction(e) {
+                const button = e.currentTarget;
+                const action = button.textContent.trim();
+                
+                // Add ripple effect
+                this.createRipple(e, button);
+                
+                // Handle action
+                console.log(`Quick action: ${action}`);
+                // Here you would typically navigate or open a modal
+            }
+
+            createRipple(e, element) {
+                const ripple = document.createElement('span');
+                const rect = element.getBoundingClientRect();
+                const size = Math.max(rect.width, rect.height);
+                const x = e.clientX - rect.left - size / 2;
+                const y = e.clientY - rect.top - size / 2;
+
+                ripple.style.width = ripple.style.height = size + 'px';
+                ripple.style.left = x + 'px';
+                ripple.style.top = y + 'px';
+                ripple.classList.add('ripple');
+
+                element.appendChild(ripple);
+
+                setTimeout(() => ripple.remove(), 600);
+            }
+
+            handleKeyboardNavigation(e) {
+                // Escape key closes mobile menu
+                if (e.key === 'Escape') {
+                    if (!this.navigationDrawer?.classList.contains('-translate-x-full')) {
+                        this.toggleMobileMenu();
+                    }
+                    this.hideSearchResults();
+                }
+
+                // Ctrl/Cmd + K focuses search
+                if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                    e.preventDefault();
+                    this.searchInput?.focus();
+                }
+            }
+
+            handleVisibilityChange() {
+                // Pause/resume animations based on visibility
+                if (document.hidden) {
+                    // Page is hidden - pause animations
+                    document.querySelectorAll('.animate-pulse-slow').forEach(el => {
+                        el.style.animationPlayState = 'paused';
+                    });
+                } else {
+                    // Page is visible - resume animations
+                    document.querySelectorAll('.animate-pulse-slow').forEach(el => {
+                        el.style.animationPlayState = 'running';
+                    });
+                }
+            }
+
+            loadData() {
+                // Simulate data loading with skeleton states
+                this.loadActivityFeed();
+                this.loadRecentNotes();
+                this.updateStats();
+            }
+
+            loadActivityFeed() {
+                const activities = [
+                    {
+                        icon: 'chat',
+                        color: 'text-secondary',
+                        bgColor: 'bg-secondary-container',
+                        user: 'Sarah Chen',
+                        action: 'sent a message in',
+                        target: 'Design Systems',
+                        message: 'Just updated the component library with the new obsidian tokens...',
+                        time: '2m ago'
+                    },
+                    {
+                        icon: 'check_circle',
+                        color: 'text-[#22C55E]',
+                        bgColor: 'bg-emerald-500/10',
+                        user: '',
+                        action: 'Task Completed:',
+                        target: 'Landing Page Wireframes',
+                        message: '',
+                        time: '1h ago',
+                        progress: true
+                    },
+                    {
+                        icon: 'group_add',
+                        color: 'text-indigo-400',
+                        bgColor: 'bg-indigo-500/10',
+                        user: '',
+                        action: 'New Community Update in',
+                        target: 'AI Researchers',
+                        message: '12 new members joined today. Welcome them!',
+                        time: '3h ago'
+                    }
+                ];
+
+                this.activityFeed.innerHTML = activities.map(activity => `
+                    <div class="activity-item glass-card p-4 rounded-xl border border-white/5 flex gap-4 hover:bg-white/5 transition-colors animate-slide-up">
+                        <div class="h-10 w-10 rounded-full ${activity.bgColor} flex items-center justify-center shrink-0">
+                            <span class="material-symbols-outlined ${activity.color} text-lg">${activity.icon}</span>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex justify-between items-start mb-1">
+                                <p class="text-sm font-medium">
+                                    ${activity.user ? `<span class="text-indigo-300">${activity.user}</span> ` : ''}
+                                    ${activity.action} 
+                                    <span class="text-indigo-300">${activity.target}</span>
+                                </p>
+                                <span class="text-[10px] text-on-surface-variant">${activity.time}</span>
+                            </div>
+                            ${activity.message ? `<p class="text-xs text-on-surface-variant line-clamp-1 italic">"${activity.message}"</p>` : ''}
+                            ${activity.progress ? `
+                                <div class="w-full bg-surface-container-lowest h-1.5 rounded-full overflow-hidden mt-2">
+                                    <div class="bg-[#22C55E] h-full w-full"></div>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            loadRecentNotes() {
+                const notes = [
+                    {
+                        title: 'Product Discovery Call',
+                        content: 'Meeting with the logistics team to discuss the Q3 expansion strategy and driver onboarding flow.',
+                        date: 'Oct 24, 2023'
+                    },
+                    {
+                        title: 'Component Refactor',
+                        content: 'Moving all buttons to the new Design System tokens. Checking accessibility contrast ratios.',
+                        date: 'Oct 23, 2023'
+                    },
+                    {
+                        title: 'UI Inspiration',
+                        content: 'Look into glassmorphism variations and how to handle high-contrast shadows on dark backgrounds.',
+                        date: 'Oct 21, 2023'
+                    }
+                ];
+
+                this.recentNotes.innerHTML = notes.map((note, index) => `
+                    <div class="note-card bg-surface-container-low p-4 rounded-xl border border-white/5 hover:border-indigo-500/30 transition-all cursor-pointer animate-slide-up" style="animation-delay: ${index * 100}ms">
+                        <h4 class="text-sm font-bold mb-1">${note.title}</h4>
+                        <p class="text-xs text-on-surface-variant line-clamp-2">${note.content}</p>
+                        <div class="mt-2 text-[10px] text-indigo-400 font-medium">${note.date}</div>
+                    </div>
+                `).join('');
+            }
+
+            updateStats() {
+                // Animate stats counting
+                const stats = {
+                    'unread-messages': 12,
+                    'communities': 8,
+                    'active-tasks': 24,
+                    'personal-notes': 142
+                };
+
+                Object.entries(stats).forEach(([key, target]) => {
+                    const element = document.querySelector(`[data-stat="${key}"]`);
+                    if (element) {
+                        this.animateNumber(element, 0, target, 1000);
+                    }
+                });
+            }
+
+            animateNumber(element, start, end, duration) {
+                const startTime = performance.now();
+                
+                const updateNumber = (currentTime) => {
+                    const elapsed = currentTime - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+                    
+                    const current = Math.floor(start + (end - start) * this.easeOutQuad(progress));
+                    element.textContent = current.toString().padStart(2, '0');
+                    
+                    if (progress < 1) {
+                        requestAnimationFrame(updateNumber);
+                    }
+                };
+                
+                requestAnimationFrame(updateNumber);
+            }
+
+            easeOutQuad(t) {
+                return t * (2 - t);
+            }
+        }
+
+        // Initialize dashboard when DOM is ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => new WorkHiveDashboard());
+        } else {
+            new WorkHiveDashboard();
+        }
+
+        // Add CSS for ripple effect
+        const style = document.createElement('style');
+        style.textContent = `
+            .ripple {
+                position: absolute;
+                border-radius: 50%;
+                background: rgba(255, 255, 255, 0.3);
+                transform: scale(0);
+                animation: ripple 0.6s linear;
+                pointer-events: none;
+            }
+            
+            @keyframes ripple {
+                to {
+                    transform: scale(4);
+                    opacity: 0;
+                }
+            }
+            
+            .sr-only {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                padding: 0;
+                margin: -1px;
+                overflow: hidden;
+                clip: rect(0, 0, 0, 0);
+                white-space: nowrap;
+                border: 0;
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
